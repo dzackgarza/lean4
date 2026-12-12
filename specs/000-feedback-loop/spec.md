@@ -86,3 +86,12 @@ establishes none of that implementation evidence.
 
 [focused-policy]: https://github.com/dzackgarza/ai/blob/7c57ecc7b8669ebaa945657e5e60df0f0761d3fb/AGENTS.global.md#L143-L152
 [timing-triage]: https://github.com/dzackgarza/ai/blob/7c57ecc7b8669ebaa945657e5e60df0f0761d3fb/spec-kit/workflows/README.md#L1884-L1939
+
+Native first-invocation order is fixed in
+[feature001's source design](../001-native-build-observations/research.md#first-invocation-order-and-complete-suite-acceptance):
+T001 records ordinary CMake/leanmake bootstrap and independently qualifies the
+non-build test/case entries; it does not claim full-suite closure. T002–T005's
+native producer precedes T006's first complete registered suite, including real
+pkg/misc_dir/Lake build paths. Every original final test remains required.
+Existing lakeprof and trace_timings analyses retain their native diagnostic
+meaning; reconstructed output timestamps never replace required observations.

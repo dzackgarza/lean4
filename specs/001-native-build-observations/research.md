@@ -265,8 +265,9 @@ do not establish the test-side coverage.
 | Only process-local compiler/PATH views | Keep qualified build uses. The actual test environment selects stage binaries directly; these views also miss generated binaries, sourced fixtures and native test-case callbacks. They are not the selected test integration. |
 | Existing native command/fixture/reporting helpers plus their remaining direct calls | Selected. Consume the same released QC000 T002 command interface for external commands and its admitted native-event ingress at in-process operations. No second runner, recorder, scheduler or universal function tracer is added. |
 
-T001 owns these concrete source attachments, all available before the later
-native Job observer. Their executable/API spelling and compatible revision
+T001 owns these concrete source attachments and their independent non-build
+qualification. The full selected suite and every package/build path wait for
+T002–T005 and are executed by T006, as fixed in the complete inventory below. Their executable/API spelling and compatible revision
 come from the released QC000 T002 tuple. Native adapters consume that ingress;
 they define no second event vocabulary or recorder. This plan does not invent
 a client command or claim the old exit-only hook timer already supplies it.
@@ -358,6 +359,130 @@ The selected independent N11 controls also require:
   failure or change the observed successful child result; it fails required
   history acceptance separately. No test implementation or execution is
   claimed by this design.
+
+
+### Complete registration and direct-driver closure
+
+The fixed [CTest source][ctest-source] is the selection authority. Its five
+registration sites cover the piles doc/examples, async/{compile,compile_bench,elab},
+compile, compile_bench, deprecated/elab, docparse, elab, elab_bench, elab_fail,
+misc, misc_bench, server and server_interactive; the Markdown/compiler-example,
+build/vcgen/size/inundation benchmark and verif directories; every admitted
+misc_dir/pkg child; the Lake example/test glob; and lint.py. Preserve the native
+EXCEPT lists, .no_test/.no_bench choices, symlinked drivers, optional LAKE_CI
+branch, release-tool presence checks, fixture dependencies and skip77. No
+new selection or source-wide instrumentation policy replaces that authority.
+
+The source investigation retains the complete fixed shell/Python driver and
+fixture closure plus the declared Lean case drivers. The following table binds
+each selected family to its real constituent owner. A caller using an existing
+observed primitive needs no second wrapper. A direct call bypassing that
+primitive must consume the same released QC command interface at that call,
+preserving its original argv, pipeline, redirection, environment, cwd and
+native status/exception. Shell expansion and expected-output checks remain in
+their original order. This is a finite native-driver integration; no arbitrary
+runtime function becomes a required timing span.
+
+| Native selection family and source owner | Actual constituent coverage |
+| --- | --- |
+| [Compile/compile_bench][compile-test] and [their actual async benchmark][async-bench] | Both real compiler calls, generated execution, interpretation and init/before/after paths. Preserve symlinks and every DO_COMPILE/DO_INTERPRET variant; async/compile_bench has its own benchmark body and must not be treated as the ordinary compile script. |
+| [Elaboration][elab-driver], [deprecated/elab][deprecated-driver], [elab_bench][elab-bench-driver] and [elab_fail][elab-fail-driver] | Existing run_test/run_bench files delegate to util.sh capture/measure and fixture owners. Preserve the deprecated linter/header settings, expected-failure decision, normalizations and conditional header path. |
+| [misc][misc-driver] and [misc_bench][misc-bench-driver] sourced scripts | Existing run/capture helpers cover their delegated calls. Direct thread_stack_size_env compiler/query/generated-program calls, actual import/checker benchmark commands and cold evict.py preparation require the same interface at those owners. Preserve ulimit/subshell/environment behavior and the native measured child; the existing script/benchReelabRss.lean owns its real worker, repeated elaboration/diagnostic invocations and native results. |
+| [All misc_dir children][misc-dir-tree] | plugin's direct Lean-to-C and leanc calls, rc_sticky's direct leanc call, and server_project's direct lake build precede their existing capture/native checks. Their actual original status is observed before a test expects success or failure. |
+| [All admitted pkg children][pkg-tree] | Their direct lake build/update/lean/exe calls, selected generated binaries, compiler/setup calls, cleanup/Git fixture work and pipelines consume the same interface. This includes rebuild's every current-build/no-build pair, user_plugin's independent plugin/initializer commands, frontend's actual repeated compiler entry, path with spaces, checker/export loops and the optional native release-checker/Beam branches when present. Preserve all current exclusions and absence behavior; do not install optional tools to change selection. |
+| [Lake examples/tests][lake-tree] and selected extra branch | common.sh's complete primitive launch table remains binding. Examples such as deps/ffi/hello/precompile/scripts invoke $LAKE and generated binaries directly; their original test.sh/clean.sh/setup.sh owners need the same attachment. The selected cache/server/samply Python helpers retain their own actual subprocess/service boundaries, raw results and cleanup. No common.sh callback is assumed to observe a caller which bypasses it. |
+| [Markdown conformance][markdown-runner] | At runner.lean's actual selected entry loop, observe each example's render and independent actual==expectedHtml comparison before summary accumulation/verbose filtering. Keep example number, section, source order, selection and native pass/fail/exit. An exception or interrupted case has no fabricated comparison result. The optional batch rendering route records its entered document operations and native parse/render outcome without inventing expected-output tests. |
+| [docparse][docparse-driver] | Its run_test.lean main calls the selected parser test for the actual input file; coverage, formatRoundTrip, nodeInfo and blankParagraphs are explicit per-file case loops. Observe those existing case invocations and their native outcomes, preserving the source-info/format decisions and final summary/exit. Do not instrument every internal parser node. |
+| [server/server_interactive and project server][server-runner] | Existing capture handles the real test process. Lean.Server.Test.Runner's actual Ipc.runWith child, recognized processDirective/request operations and reset/diagnostic cases use the same published command/native ingress. Preserve protocol bytes, request numbers, ordering, native diagnostics and shutdown; a process interval does not stand in for a declared request/case result. No independent server or test driver is added. |
+| [build][build-benchmark]/[size][size-benchmark]/[vcgen][vcgen-driver]/[inundation][inundation-driver] benchmark directories | Preserve their actual native Make/Lake/configure/clean/install/query/exe commands and child-free measurement attachment. lean_wrapper.py and measure_sizes.py own their direct compiler/query/nm calls; the VCGen lib/Driver.lean owns each declared goal/size invocation and its existing native phase metrics; inundation owns each configured clean/no-op/configuration/environment scenario. Record those actual boundaries while leaving metrics, selected single-threading and native command argv intact. |
+| [Compiler example][compiler-example] and [verif][verif-driver] | The compiler example's leanmake and generated executable are both real operations. verif retains its original CI/LEAN_TEST_VERIF skip77 rule; when selected its lake build --wfail uses the complete native producer. |
+| [lint.py][lint-source] and ordinary fixture/report work | Keep the existing tracked-file query and each declared rule/file check with its actual fatal/nonfatal outcome and final ERROR aggregation. Existing combine/report/size work consumes the same ingress at its native invocation boundaries, without turning every file helper into a new test or changing the measurement values. |
+
+The public non-build [CLI launch owners][lake-cli-main], including the already
+identified env path and [ordinary external-command helpers][lake-util-proc], preserve the original command and
+native result while consuming the published optional QC command interface.
+This closes direct examples/pkg callers as well as helper-based calls; it
+does not rely on a test PATH which the stage environment overrides. The fixed
+source also identifies [CLI.Actions env/evalLeanFile][lake-cli-actions],
+[Serve's actual server child][lake-cli-serve], [Check's existing sandbox process
+owners][lake-cli-check] and [Samply's original recorder/server/tools][lake-cli-samply].
+When their native test branch runs, the same admitted ingress observes those
+real launches and native outcomes; it does not replace the profiler or weaken
+the sandbox's original mounts, environment, permissions or network policy.
+The [cache transfer owner][lake-cache-config] retains per-transfer native
+attempts separately from its curl process outcome. The [toolchain restart
+owner][lake-resolve] retains its original explicit selection/exit behavior;
+the ordinary excluded toolchain/online tests stay excluded. No diagnostic
+credential or private environment value is copied into history. Actual
+Lake build jobs additionally require the T002–T005 native identity/action/cache
+producer. The same invocation must not be counted once per delegating wrapper.
+
+### First invocation order and complete suite acceptance
+
+T001 supplies the entire entry/helper integration above and the recorded
+CMake/leanmake bootstrap. Its independent qualification uses the actual
+non-build compiler/generated-program/header/Markdown/TOML/focused routes.
+It does not run or close the complete registered suite, a package Lake build,
+a Lake build benchmark or the project-server preparation before the native
+Job producer exists. Before their first invocation, T002–T005 must be complete
+and their actual published candidate interface selected. T006 then executes
+the complete registered suite and applicable native benchmark/source gates,
+including every original pkg/misc_dir/Lake build path and all case/fixture
+attachments. T007 publishes only after that closure. No original test or
+required final acceptance is omitted, and no later measurement is presented
+as evidence of an unobserved earlier execution.
+
+N11's fixed first-producer controls retain the earlier compiler/header/TOML/
+measurement matrix and additionally use misc_dir/plugin's original compile,
+link and expected plugin failure, misc_dir/rc_sticky's native executable, and
+Markdown's actual one-example case. For the latter use section Plain with
+the existing twelve-backtick example fence, markdown x, separator '.', and
+expected HTML <p>x</p>; the native extractor appends the newline. Its pass
+gives the native 1/1 summary and exit0. Changing only the expectation to <p>y</p> gives 0/1 and
+exit1; no examples gives the existing exit2. Section filtering excludes the
+unselected example without fabricating a case. Require actual per-case starts/
+outcomes, interruption and sink-failure behavior with unchanged native output.
+
+At T006 run pkg/builtin_attr's actual build and pkg/rebuild's original sequence:
+initial build, then every declared source edit, Basic rebuild and no-build
+success. Retain user_plugin and the path-with-spaces native assertions, a
+direct $LAKE example and its generated program, and the actual selected
+server/docparse/benchmark case drivers. The entire native suite supplies its
+unchanged results in addition to these separating controls. Compare the
+standard generated CTest manifest modulo only the optional observation prefix;
+do not produce a second scheduler, completion manifest or expected-result file.
+
+## Existing lakeprof and test trace consumers
+
+The source already uses [Kha/lakeprof][lakeprof-source] with its [documented analysis][lakeprof-readme] in the pinned
+[build benchmark][build-benchmark]. Keep its existing record/report workflow,
+critical/rebuild-path analysis, module metrics, DOT and Chrome/Perfetto output.
+Its complete implementation at 4b456daea316fae73974c468e52b9b1807f6007d was
+compared with the required native producer:
+
+| Required fact | Existing source behavior | Consequence |
+| --- | --- | --- |
+| Execution clocks | record timestamps merged output lines on receipt, to three decimals; parse subtracts the displayed Built duration and add_dep can shift the inferred start | These reconstructed times do not establish actual starts, interrupted work or unrounded native execution intervals. |
+| Producer and dependency identity | Nodes are keyed by displayed name; module dependencies come from lake query --no-build --json headers, with a special c.o edge | Preserve useful module analysis, but do not treat it as actual producer-occurrence, both pure-join input families, dynamic bind or pre-registration identity. |
+| Failure, optional and cancellation results | parse accepts the Built completion pattern; record retains outer process failure | An outer result and raw log do not supply every original JobResult/native monitor disposition. |
+| Interrupted starts | Raw lines are flushed, but graph nodes need a matching completion line | Useful partial diagnostic output cannot invent an absent native start or completed result. |
+
+The existing [tests/trace_timings.py][test-trace] is another diagnostic
+consumer. Its default collector timestamps CTest stdout on receipt and
+reconstructs completed intervals; its --strace route parses a later
+strace -f -ttt log, closes an unfinished slice at its last observed timestamp,
+and normally deletes intermediate logs. Neither route acknowledges a required
+start to the shared sink before native continuation or supplies in-process
+declared case results. Keep this existing visualizer and its actual meanings;
+do not relabel reconstructed ends as completed lifetimes or build a replacement.
+
+The minimal additional producer remains the bounded native Job/action/monitor
+interface and the actual test/command/case attachments into the existing QC
+sink. No lakeprof fork, new profiler, graph-analysis engine, trace viewer,
+record store or scheduling layer is selected. Native complete events supply
+facts those current consumers cannot reconstruct. Existing analysis is retained
+at its actual coverage; optional further analysis is not a new core prerequisite.
+
 
 ### Build-time compiler views and the distributed compiler
 
@@ -540,3 +665,63 @@ source repair. Those remain with their actual owner tasks.
 [focused-native]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.claude/CLAUDE.md
 
 [toml-empty]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/toml/tests/valid/empty-file.json
+
+[lakeprof-source]: https://github.com/Kha/lakeprof/blob/4b456daea316fae73974c468e52b9b1807f6007d/lakeprof.py
+
+[lakeprof-readme]: https://github.com/Kha/lakeprof/blob/4b456daea316fae73974c468e52b9b1807f6007d/README.md
+
+[build-benchmark]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/bench/build/run_bench.sh
+
+[test-trace]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/trace_timings.py
+
+[async-bench]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/async/compile_bench/run_bench.sh
+
+[elab-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/elab/run_test.sh
+
+[deprecated-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/deprecated/elab/run_test.sh
+
+[elab-bench-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/elab_bench/run_bench.sh
+
+[elab-fail-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/elab_fail/run_test.sh
+
+[misc-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/misc/run_test.sh
+
+[misc-bench-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/misc_bench/run_bench.sh
+
+[misc-dir-tree]: https://github.com/leanprover/lean4/tree/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/misc_dir
+
+[pkg-tree]: https://github.com/leanprover/lean4/tree/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/pkg
+
+[lake-tree]: https://github.com/leanprover/lean4/tree/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake
+
+[markdown-runner]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/markdown_conformance/runner.lean
+
+[docparse-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/docparse/run_test.lean
+
+[server-runner]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/Lean/Server/Test/Runner.lean
+
+[size-benchmark]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/bench/size/run_bench.sh
+
+[vcgen-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/bench/vcgen/lib/Driver.lean
+
+[inundation-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake_bench/inundation/run_bench.sh
+
+[compiler-example]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/doc/examples/compiler/run_test.sh
+
+[verif-driver]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/verif/run_test.sh
+
+[lint-source]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lint.py
+
+[lake-util-proc]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Util/Proc.lean
+
+[lake-cli-actions]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/CLI/Actions.lean
+
+[lake-cli-serve]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/CLI/Serve.lean
+
+[lake-cli-check]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/CLI/Check.lean
+
+[lake-cli-samply]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/CLI/Samply.lean
+
+[lake-cache-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Cache.lean
+
+[lake-resolve]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Resolve.lean
