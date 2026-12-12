@@ -245,48 +245,119 @@ is invented. No dependency is downloaded or built while writing this plan.
 
 ### Native CTest and focused fixture entry
 
-The existing [tests/CMakeLists.txt][ctest-source] registers actual arbitrary
-Bash and Python commands. [TEST_LAUNCHER][test-launcher] applies to executable
-targets and does not cover these sites; RULE_LAUNCH_CUSTOM and Make SHELL
-likewise do not observe a CTest test. Use ordinary [add_test COMMAND][add-test]
-argv support instead: T001 adds one optional, empty-by-default configuration
-prefix for the published QC T002 command interface at the five actual
-registration sites, preserving every original command suffix.
+The existing [CTest registrations][ctest-source] are arbitrary Bash/Python
+commands. Keep the optional empty-by-default QC000 T002 argv prefix at all
+five existing add_test COMMAND sites: pile, directory, header fixture, Lake
+Bash -c and lint.py. Preserve the original suffix argv, names, cwd, environment,
+labels, fixtures, dependencies, resources, skip and expected-failure properties.
+The multiline Lake shell body remains one argument. CTest still selects,
+schedules and classifies tests. [TEST_LAUNCHER][test-launcher] cannot cover
+these arbitrary commands.
 
-These sites are add_test_pile's Bash/WITH_TEST_ENV/RUN_TEST/file command,
-add_test_dir's Bash/WITH_TEST_ENV/RUN_TEST command, the existing header-snapshot
-setup fixture, each Lake Bash -c command and lint.py's Python command.
-The existing multiline Lake shell body remains one unchanged argument.
-Preserve names, selection, working directories, environment, labels,
-FIXTURES_SETUP/REQUIRED, dependency, serial/resource and skip/expected-failure
-properties; CTest remains the scheduler and owner of their interpretation.
-An empty prefix produces the original invocation. This is a bounded change
-at the native test registration owner, not an already-present QC integration.
+That prefix observes an enclosing process, not its constituent test work.
+The native test environment [prepends the actual stage bin][ctest-source] and
+[sources the selected script][test-env], so build-time compiler/Make views
+do not establish the test-side coverage.
 
-The actual focused Lake runner remains `tests/lake/run_test.sh`. At its existing
-test-command boundary, use that same optional released interface without
-reconstructing its Bash body or altering its LAKE env, cwd or returned status.
-Its published interface must preserve raw signal disposition and process-tree
-termination, not turn every signal into an ordinary exit128+signal.
-Observation write failure remains distinct from the native test outcome.
-Keep CTest's report disposition separately from the raw observed child result.
+| Candidate | Actual coverage and decision |
+| --- | --- |
+| Only CTest/focused outer command prefixes | Retain them for real parent-process outcomes. They miss compiler, generated-program, interpreted-program, fixture and individual test-case invocations inside that process. |
+| Only process-local compiler/PATH views | Keep qualified build uses. The actual test environment selects stage binaries directly; these views also miss generated binaries, sourced fixtures and native test-case callbacks. They are not the selected test integration. |
+| Existing native command/fixture/reporting helpers plus their remaining direct calls | Selected. Consume the same released QC000 T002 command interface for external commands and its admitted native-event ingress at in-process operations. No second runner, recorder, scheduler or universal function tracer is added. |
 
-Compare `ctest --show-only=json-v1` before/after removing only the declared
-observation prefix: original argv boundaries and every test property must
-match. Qualify an actual pile case, directory case, Python lint entry and
-header-snapshot fixture, including fixture setup failure suppressing its
-dependent test and native skip77 behavior. T001's existing Lake entry control
-is [tests/lake/tests/toml/test.sh][toml-test]: it uses `lake env lean --run Test.lean`
-with no lakefile and no Lake build jobs. It proves that actual script/process
-route without pretending the future native job observer already exists.
-The complete native Lake build/event matrix remains T006 after T002–T005.
+T001 owns these concrete source attachments, all available before the later
+native Job observer. Their executable/API spelling and compatible revision
+come from the released QC000 T002 tuple. Native adapters consume that ingress;
+they define no second event vocabulary or recorder. This plan does not invent
+a client command or claim the old exit-only hook timer already supplies it.
 
-The fixed command-admission controls include nonzero exit, native signal and
-expected-failure disposition, timeout/interrupt with descendants, argument
-paths containing spaces, concurrent selected tests, recorder failure and
-fixture ordering. Run them through CTest's actual selection/properties and
-the unchanged focused entry. Do not create a separate test scheduler or
-measure every internal Lean function as a new test.
+| Existing execution owner | Complete attachment and native behavior retained |
+| --- | --- |
+| [util.sh][test-util] run_only and capture_only | Observe the actual executable call inside the existing helper. Retain EXIT/CAPTURED, argv, stdin, cwd, temporary-file ownership, redirection, set-x output and subsequent native status/output checks. All wrappers delegating to these primitives inherit that observation; do not count each wrapper as another execution. Recorder diagnostics/events cannot enter produced.out or its expected-output comparison. |
+| util.sh source_init, run_before and run_after; Lake common.sh copy_to_work/init_git | Observe each actual setup/teardown occurrence with inherited context, and its executed external setup commands through the same released interface. Preserve source_init in the current shell, its variable changes, cwd effects, conditional absence, errexit and existing EXIT cleanup. Do not put a sourced fixture in a subprocess or add an if/OR wrapper which changes its error semantics. Abrupt exit retains its durable unmatched start and actual enclosing process outcome; do not fabricate normal completion. |
+| [compile/run_test.sh][compile-test] and [compile/run_bench.sh][compile-bench] | Attach the same command interface to their direct Lean-to-C and leanc compile/link calls. The generated binary and interpreted Lean calls use capture_only. Preserve DO_COMPILE/DO_INTERPRET selections, original flags, before/after ordering, output normalization and TEST_EXIT. A disabled phase has no execution interval. |
+| [build_lean_header_snapshots.sh][header-builder] | Observe both actual Lean stdin/header-save commands and the fixture's real reuse decision. If either snapshot is missing or older than Lean, the existing script executes both commands; if both are current it executes neither. Preserve pipes, stdin bytes, flags, artifacts and set-e/pipefail behavior. |
+| [Lake common.sh][lake-test-common] primitive launches | Attach at test_cmd, test_run, program_out, lake_out, test_status_json, test_out_diff, test_err_diff, test_no_stderr, test_cmd_eq and test_eq. These are distinct existing launch owners; instrumenting only test_cmd/test_run is insufficient. Preserve their echo/capture/redirect behavior and raw status before the existing expected-status/output verdict. |
+| [Lake CLI.env][lake-cli-main] and [TOML Test.lean][toml-body] | At CLI.env's existing IO.Process.spawn/wait, the optional published QC command prefix observes the actual non-build Lean child without parsing/reinterpreting its command or adding a Job dependency. Keep native env selection, args, wait/exit and observation-off behavior. At the existing testInvalid/testValid calls in the two main folds, use the same QC native-event ingress for each actual declared test path and native TestOutcome before display filtering. Preserve discovery/order, parser/checker code, result list, summary and exit. No event is inferred from a summary count and no internal parser/checker function becomes a new test. |
+
+For direct non-Lake focused work, invoke the existing generated
+with_stage1_test_env.sh entry through that same released QC command interface,
+then the existing helper attachments supply its constituents. This preserves
+the [documented elab/benchmark routes][focused-native] and the sourced script's
+environment; it does not depend on add_test having run. For the existing
+[focused Lake runner][test-runner], pass an explicit already-prepared LAKE
+before entering it. In the selected observed route, absence of that input must
+not silently execute its default lake query lake before recording: perform any
+required query/build as separately recorded preparation, then supply its actual
+result. Keep the runner's cwd, original shell body, LAKE env call and native exit.
+
+The existing [TOML script][toml-test] invokes lake env lean --run with no package
+configuration and no Lake build jobs. It therefore qualifies the actual
+process/test-case ingress before the Job producer exists. Its native per-case
+callbacks use the released QC ingress, not the later native T002 interface.
+The complete actual Lake build/event matrix remains T006 after T002–T005.
+
+#### Native measurement and repetition semantics
+
+[capture_and_measure][test-util] delegates to the existing
+[measure.py][test-measure] and optional [repeatedly.py][test-repeat].
+Use QC000 T002's admitted native-event ingress in these existing processes,
+or its already-running sink, without spawning a recorder child.
+In measure_perf, durably accept the invocation start before the existing
+perf_counter/subprocess block and publish its observed outcome after the
+existing counter stops (including actual exception/interruption). Leave the
+perf stat/env/target argv, subprocess invocation, capture and native failure
+branch unchanged. Do not insert a QC wrapper after perf --, add a recorder
+subprocess that contaminates RUSAGE_CHILDREN, or move the timer/resource reads.
+The native invocation interval is not independently observed target-body or
+OS-exec time; retain the original metric fields/scopes separately.
+
+At repeatedly.run_once, record every actual measure.py invocation with the
+same child-free ingress and preserve tempfile rename/finally restoration.
+Keep native duplicate-metric summation, iteration order, per-metric trimming
+and averaging unchanged. Even discarded samples executed and retain lifecycle
+evidence. The source checks invalid drop counts after the executions; do not
+move that check as an observation change. A successful child followed by bad
+metric JSON or a write failure is a successful child plus a failed driver,
+not a fabricated failed computation. Native signal/exception disposition and
+unmatched interrupted starts remain distinct from a completed duration.
+
+#### Fixed bootstrap test controls
+
+Compare ctest --show-only=json-v1 with the prefix removed: every original
+command argument and test property must agree. Require the original pile,
+directory, Python lint, fixture-failure suppression and skip77 controls.
+The selected independent N11 controls also require:
+
+- The actual compile test route records Lean-to-C, leanc, generated execution
+  and interpreted execution separately, with each actual before/after call.
+  Disabling compile or interpretation suppresses exactly those operations.
+  A failing compiler prevents its dependent execution; an interrupted child
+  retains its start and native process outcome. The benchmark route retains
+  its native compilation, size measurement and fixture sequence.
+- With header snapshots enabled, missing/outdated input executes both original
+  header commands; two current snapshots execute neither. Failure of the first
+  command does not invent the second, and failure/interruption of either
+  preserves actual produced files, native result and incomplete observations.
+- Direct with_stage1 focused execution and the prepared-LAKE TOML route produce
+  the same native outputs/statuses with observation disabled/enabled and no
+  hidden lake query/build. Each entered TOML case has its original outcome.
+  In an isolated copy, the committed valid/empty-file.toml with its [empty JSON expectation][toml-empty]
+  passes and exits0; a nonempty expected table gives the native fail outcome
+  and exit1,
+  malformed/missing expected JSON gives the native error outcome. Preserve
+  the actual program summary/exit and interrupted-case incompleteness.
+- With TEST_REPEAT=3 and one highest/lowest sample dropped, all three real
+  invocations are recorded while the native trimmed metric remains native.
+  Also preserve duplicate-metric aggregation, pre-existing .repeatedly_tmp
+  failure, command nonzero with/without -F, bad metric JSON and output failure.
+  Compare metric meaning/scopes, not equality of noisy timing values.
+- Preserve nonzero exits, raw signals versus CTest/CLI disposition, concurrent
+  selection, admitted paths/arguments containing spaces and descendant
+  interruption. A recorder failure cannot masquerade as an expected test
+  failure or change the observed successful child result; it fails required
+  history acceptance separately. No test implementation or execution is
+  claimed by this design.
 
 ### Build-time compiler views and the distributed compiler
 
@@ -445,3 +516,27 @@ source repair. Those remain with their actual owner tasks.
 [toml-test]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/toml/test.sh
 [leanc-source]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/Leanc.lean
 [leanc-build]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/bin/leanc.in
+
+[test-util]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/util.sh
+
+[test-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/with_env.sh.in
+
+[compile-test]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/compile/run_test.sh
+
+[compile-bench]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/compile/run_bench.sh
+
+[header-builder]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/build_lean_header_snapshots.sh
+
+[lake-test-common]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/common.sh
+
+[lake-cli-main]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/CLI/Main.lean
+
+[test-measure]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/measure.py
+
+[test-repeat]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/repeatedly.py
+
+[toml-body]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/toml/Test.lean
+
+[focused-native]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.claude/CLAUDE.md
+
+[toml-empty]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/toml/tests/valid/empty-file.json

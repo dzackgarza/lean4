@@ -24,11 +24,16 @@ records the fixed existing timing authority and source evidence.
   producer uses the documented CMake/Make release path and the released QC
   command-lifecycle interface at actual pinned dependency preparation,
   first-configure compiler, generated-rule, nested leanmake tool and native
-  CTest/focused test/fixture boundaries described in
+  CTest/focused test/fixture boundaries and their actual compile, execute,
+  interpret, declared test-case and measurement/repetition constituents at
+  existing native owners described in
   [feature001 research](../001-native-build-observations/research.md).
   Preserve compiler-ID and try-compile attempts/results, archive/link work,
   jobserver semantics and actual signals/exits. Do not call an outer elapsed
-  timer complete constituent coverage.
+  timer complete constituent coverage. Preserve native benchmark argv,
+  counter/resource scopes, repetitions, trimming and metric meaning; lifecycle
+  records remain distinct. Direct focused work uses the same recorded entry,
+  and the selected Lake route receives an explicitly prepared LAKE.
 - **FR-003**: During editing, select one existing native case or one small
   fixture file. The [shared rule][focused-policy] gives each focused process
   a 60-second default bound. Full source builds, dependency preparation and
