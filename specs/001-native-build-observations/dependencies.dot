@@ -3,7 +3,9 @@ digraph NativeBuildObservations {
   node [shape=box];
   "ai000:T001" -> "qc000:T001";
   "qc000:T001" -> "qc000:T002";
-  "qc000:T002" -> "lean4_001:T001" [label="published base recorder"];
+  "qc000:T002" -> "qc000:T011" [label="published base recorder"];
+  "qc000:T011" -> "lean4_001:T001" [label="complete descendant observations"];
+  "qc000:T002" -> "lean4_001:T001" [label="same command/native-event interface"];
   "lean4_001:T001" -> "lean4_001:T002";
   "lean4_001:T002" -> "lean4_001:T003";
   "lean4_001:T003" -> "lean4_001:T004";

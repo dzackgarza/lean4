@@ -15,15 +15,16 @@ records the fixed existing timing authority and source evidence.
 ## Requirements
 
 - **FR-001**: Before the first actual setup, source build or check, consume the
-  separately published [AI000 T001 contract][ai] and [QC000 T002 base][qc].
-  That base supplies the common run-owned recorder, native report ingestion,
+  separately published [AI000 T001 contract][ai], [QC000 T002 base and complete
+  T011 descendant observer][qc]. T011 follows T002 and has no native Lean,
+  QC T006/T009, CAS T172 or Cargo prerequisite. That tuple supplies the common run-owned recorder, native report ingestion,
   actual process outcome and ordinary durable record publication. The bootstrap
   is an input to QC T006/T009; those later tasks are not its prerequisites.
 - **FR-002**: Capture all actual setup/build/test and instrumented public/nested
   feedback work at the boundaries owned by the selected route. The initial
   producer uses the documented CMake/Make release path and the released QC
   command-lifecycle interface at actual pinned dependency preparation,
-  first-configure compiler, generated-rule, nested leanmake tool and native
+  unchanged real compiler/cache, generated-rule, nested leanmake tool and native
   CTest/focused test/fixture boundaries and their actual compile, execute,
   interpret, declared test-case and measurement/repetition constituents at
   existing native owners described in
@@ -32,8 +33,12 @@ records the fixed existing timing authority and source evidence.
   jobserver semantics and actual signals/exits. Do not call an outer elapsed
   timer complete constituent coverage. Preserve native benchmark argv,
   counter/resource scopes, repetitions, trimming and metric meaning; lifecycle
-  records remain distinct. Direct focused work uses the same recorded entry,
-  and the selected Lake route receives an explicitly prepared LAKE.
+  records remain distinct. The complete shared observer records actual perf
+  descendants, distinguishing failed-before-target from real target execution,
+  without changing perf argv or measured children. Direct focused work uses the
+  same recorded entry. T001's initial TOML check uses its native configuration-free
+  CTest registration; the prepared-LAKE focused wrapper first runs after T002–T005,
+  with its actual outer configured-workspace load and nested config-free child.
 - **FR-003**: During editing, select one existing native case or one small
   fixture file. The [shared rule][focused-policy] gives each focused process
   a 60-second default bound. Full source builds, dependency preparation and
@@ -57,9 +62,12 @@ records the fixed existing timing authority and source evidence.
   correlated with the actual repository revision/command and shipped with the
   repository through normal authorized publication into `records/timing/`.
   The required records do not depend on temporary CMake diagnostics or automatic
-  snippet callbacks. Actual starts are durably accepted before execution; failed
-  recording/ingestion/publication cannot be hidden by a successful native
-  command. No CI-only artifact, ignored local log or fixed-retention deletion
+  snippet callbacks. QC002 durably acknowledges owned root/native-semantic
+  starts before their invocation. QC011 observes actual descendant lifecycle
+  asynchronously; it does not pause children for a durable acknowledgment.
+  Missing/dropped/truncated events, interruption or sink failure prohibit
+  complete-history acceptance while preserving the native result. Failed
+  recording/ingestion/publication cannot be hidden by successful native work. No CI-only artifact, ignored local log or fixed-retention deletion
   substitutes for that history. Publication does not autonomously commit
   unrelated user work.
 - **FR-005**: Preserve observed interruptions, unmatched starts and actual
@@ -90,7 +98,10 @@ establishes none of that implementation evidence.
 Native first-invocation order is fixed in
 [feature001's source design](../001-native-build-observations/research.md#first-invocation-order-and-complete-suite-acceptance):
 T001 records ordinary CMake/leanmake bootstrap and independently qualifies the
-non-build test/case entries; it does not claim full-suite closure. T002–T005's
+non-build test/case entries, including the direct configuration-free TOML CTest
+registration; it does not claim full-suite closure. The focused Lake wrapper's
+outer tests/lake workspace is configured even with prepared LAKE, so it waits
+for T002–T005 before its first invocation. T002–T005's
 native producer precedes T006's first complete registered suite, including real
 pkg/misc_dir/Lake build paths. Every original final test remains required.
 Existing lakeprof and trace_timings analyses retain their native diagnostic
