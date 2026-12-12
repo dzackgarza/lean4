@@ -172,8 +172,8 @@ original tool. Record the actual executable identity as well as the view used.
 
 | Actual operation | Source-grounded attachment and required preservation |
 | --- | --- |
-| Source/environment preparation and the top-level configure, build and test commands | Invoke each actual command through the released QC interface. These enclosing records retain their real constituent records; they are not substituted for them. |
-| C/C++ compiler identification, direct configure queries, ABI/try-compile work, generated compilation and linking | At the first configure, select fixed compiler-command views through the documented [CMAKE_<LANG>_COMPILER][compiler-command] interface. Each view delegates to the exact original C or C++ compiler. This also covers direct compiler-ID calls that bypass target launchers; do not change CMake's compiler midway through a build tree or rely on a compiler argument list which the pinned handwritten Make files do not propagate. Require the unchanged compiler identity, version, ABI decisions and original argument sequence. |
+| Source/environment preparation and the top-level configure, build and test commands | Invoke each actual command through the released QC interface. Explicit pinned leantar, mimalloc and cadical preparation and native CTest entry attachment are specified below; wrapping only the enclosing configure/CTest command is insufficient. |
+| C/C++ compiler identification, direct configure queries, ABI/try-compile work, generated compilation and linking | At the first configure, select fixed compiler-command views through the documented [CMAKE_<LANG>_COMPILER][compiler-command] interface. Each view delegates to the exact original C or C++ compiler. This also covers direct compiler-ID calls that bypass target launchers; do not change CMake's compiler midway through a build tree or rely on a compiler argument list which the pinned handwritten Make files do not propagate. Require the unchanged compiler identity, version, ABI decisions and original argument sequence. Configure the distributed LEANC_CC independently as described below. |
 | Existing compiler-cache requests, when that cache launcher is actually selected | Keep the existing launcher and its cache behavior. The standard compiler-launcher setting may place the same QC interface around the actual cache command. That is a cache-request lifecycle, with an actual compiler child only on a miss; it is not a duplicate claim of compiler execution on a hit. No additional QC compiler-launcher layer is needed when the compiler view already owns that command. |
 | Generated archives and custom rules, including stage configure/build commands | Use corresponding fixed views for the actual archiver/ranlib tools and the documented [RULE_LAUNCH_CUSTOM][custom-launcher] prefix for custom commands. Use the documented [CMAKE_PROJECT_INCLUDE][project-include] configuration hook before the relevant targets are defined. Supply it explicitly to the initial root and both selected stage configurations using the pinned root's ordinary CMAKE_ARGS/STAGE0_ forwarding; verify their actual caches rather than assume propagation. |
 | Handwritten stdlib recipes | [stdlib.make.in][stdlib-make] already selects `SHELL := $(LEAN_BASH) -eo pipefail`. Point LEAN_BASH at the same released interface's shell view, retaining those exact flags. Preserve the existing `+` recursive rules and literal `$(MAKE)` calls. |
@@ -207,6 +207,118 @@ published first-build history. Later QC T009 retains its complete selected-core
 integration and is not a precondition of native T001. Existing heavy-work locks
 and configured parallelism govern the future build; no source build is performed
 while authoring this plan.
+
+### Explicit dependency preparation before configure
+
+The selected initial profile is native Linux x86_64, Unix Makefiles, non-LLVM
+and USE_LAKE=OFF. The pinned root's cold leantar download/extraction and
+mimalloc FetchContent are in-process CMake work; a parent configure interval
+does not measure those constituents. Select the existing native packager/
+pre-populated-input routes below. Run each actual acquisition, integrity
+check, extraction, source checkout and dependency build through the released
+QC T002 command interface before configure. Its real argv/lifetime/outcome
+records are the required observations; no new downloader or runner is added.
+
+| Dependency and exact source | Supported preparation and native handoff |
+| --- | --- |
+| leantar v0.1.22-pre2 | Use the root CMake-selected Linux x86_64 asset [from its actual release][leantar-release]: `leantar-v0.1.22-pre2-x86_64-unknown-linux-musl.tar.gz`, SHA256 `01ac1c64263af33b52c3010aaa711c346c1a5e731b0466932654946f564ab60d`. Record the ordinary download command, checksum check and separate native `cmake -E tar xzf` extraction. Prepare the original `build/release/leantar/leantar-v0.1.22-pre2-x86_64-unknown-linux-musl/leantar` path; set the existing LEANTAR input to that verified executable. The root already forwards it to stage0 and stage1. This bypasses only the unobserved in-process acquisition, not leantar's native use or installation. |
+| mimalloc v3.4.5 | The verified tag resolves to [acf2fdd329f9dc2a7ffe3f12a133fe7175e39378][mimalloc-pin]. Record the actual Git acquisition/checkout, retaining its source identity, into the root's original `build/release/mimalloc/src/mimalloc` path. Supply the documented [FETCHCONTENT_SOURCE_DIR_MIMALLOC][fetchcontent-source] input as that absolute path. CMake then uses the prepared source without download/update. Keep that exact native layout: stage configuration copies its header from the literal sibling path. Its normal compilation and options remain in the native build. |
+| cadical rel-3.0.1 | The verified tag resolves to [c60730422e758ef1cebe7aeddf2dda31c996bf04][cadical-pin]. The root explicitly supports a packager supplying CADICAL, CADICAL_LIB and CADICAL_INCLUDE_DIR together instead of its ExternalProject acquisition. Record the checkout into `build/release/cadical/src/cadical`, then run the existing [src/cadical.mk][cadical-make] from that source directory. Use the same actual CXX/cache command, original profile flags, AR and linker flags as root CMake45–105; the Linux additions include -DNCLOSEFROM, -fPIC and -fvisibility=hidden. Its own rules produce `build/release/cadical/cadical` and `build/release/cadical/libcadical.a`; the header directory is `build/release/cadical/src/cadical/src`. Pass all three native inputs. The static library and matching visibility/PIC flags cannot be omitted. |
+
+The cadical preparation uses the original Makefile, its compile/link/archive
+rules and the same QC-observed compiler/archive/shell commands; it does not
+copy the recipe or substitute a system executable for the required archive.
+Freeze the actual compiler/profile arguments used in both preparation and
+root configuration, including an existing cache command when selected.
+Do not change flags merely to fit instrumentation. The initial profile keeps
+the source's default CADICAL_USE_LEANC_LINKER_FLAGS=OFF; any later different
+profile must qualify its actual native linker inputs before use.
+
+Before a warm preparation, verify the existing files/source revision and
+record the actual verification and reuse decision; do not report a new fetch
+or unpack. A missing, changed or failed input stops this selected preparation
+before configure: do not fall back silently to an unobserved acquisition.
+Cold, already-prepared, failed-download/checkout, interrupted-fetch/extract
+and dependency-build failure controls cover all three dependencies. Preserve
+their real outcomes and unmatched starts; no retry or completed measurement
+is invented. No dependency is downloaded or built while writing this plan.
+
+### Native CTest and focused fixture entry
+
+The existing [tests/CMakeLists.txt][ctest-source] registers actual arbitrary
+Bash and Python commands. [TEST_LAUNCHER][test-launcher] applies to executable
+targets and does not cover these sites; RULE_LAUNCH_CUSTOM and Make SHELL
+likewise do not observe a CTest test. Use ordinary [add_test COMMAND][add-test]
+argv support instead: T001 adds one optional, empty-by-default configuration
+prefix for the published QC T002 command interface at the five actual
+registration sites, preserving every original command suffix.
+
+These sites are add_test_pile's Bash/WITH_TEST_ENV/RUN_TEST/file command,
+add_test_dir's Bash/WITH_TEST_ENV/RUN_TEST command, the existing header-snapshot
+setup fixture, each Lake Bash -c command and lint.py's Python command.
+The existing multiline Lake shell body remains one unchanged argument.
+Preserve names, selection, working directories, environment, labels,
+FIXTURES_SETUP/REQUIRED, dependency, serial/resource and skip/expected-failure
+properties; CTest remains the scheduler and owner of their interpretation.
+An empty prefix produces the original invocation. This is a bounded change
+at the native test registration owner, not an already-present QC integration.
+
+The actual focused Lake runner remains `tests/lake/run_test.sh`. At its existing
+test-command boundary, use that same optional released interface without
+reconstructing its Bash body or altering its LAKE env, cwd or returned status.
+Its published interface must preserve raw signal disposition and process-tree
+termination, not turn every signal into an ordinary exit128+signal.
+Observation write failure remains distinct from the native test outcome.
+Keep CTest's report disposition separately from the raw observed child result.
+
+Compare `ctest --show-only=json-v1` before/after removing only the declared
+observation prefix: original argv boundaries and every test property must
+match. Qualify an actual pile case, directory case, Python lint entry and
+header-snapshot fixture, including fixture setup failure suppressing its
+dependent test and native skip77 behavior. T001's existing Lake entry control
+is [tests/lake/tests/toml/test.sh][toml-test]: it uses `lake env lean --run Test.lean`
+with no lakefile and no Lake build jobs. It proves that actual script/process
+route without pretending the future native job observer already exists.
+The complete native Lake build/event matrix remains T006 after T002–T005.
+
+The fixed command-admission controls include nonzero exit, native signal and
+expected-failure disposition, timeout/interrupt with descendants, argument
+paths containing spaces, concurrent selected tests, recorder failure and
+fixture ordering. Run them through CTest's actual selection/properties and
+the unchanged focused entry. Do not create a separate test scheduler or
+measure every internal Lean function as a new test.
+
+### Build-time compiler views and the distributed compiler
+
+The compiler-command views are build inputs. They must not become the
+installed public compiler default. [src/CMakeLists.txt][src-cmake] defaults
+LEANC_CC to CMAKE_C_COMPILER, then configures [src/Leanc.lean][leanc-source].
+That public executable embeds LEANC_CC and spawns it. Select the existing
+LEANC_CC cache input independently as the actual release-profile compiler
+(or its native ROOT-relative bundled compiler), while CMAKE_C_COMPILER
+continues to select the observed build-time command view. Supply explicit
+root/stage0/stage1 values using the existing argument forwarding, including
+STAGE0_LEANC_CC; an untyped -DLEANC_CC input is forwarded to stage1, whereas
+the root explicitly does not forward arbitrary typed non-CMAKE cache inputs.
+Inspect the actual caches and generated Leanc.lean before publication.
+
+The native build-only [leanc.sh template][leanc-build] still uses the configured
+compiler view; keep its native flags and the existing stdlib LEAN_CC/cache
+behavior. The native test harness's LEAN_TEST_VARS also keeps its original
+semantics. These are not distributed public defaults. Setting LEAN_CC in a
+fresh client is not a substitute for correct configuration: public Leanc.lean
+clears internal compiler/linker flags when that environment override is set.
+
+T007 qualifies the real archive outside the producing checkout, with no
+access to its private views and with LEAN_CC unset. Exercise ordinary public
+leanc compilation/linking, its flag-reporting options and the normal Lake
+client path; inspect the actual executed compiler and retained flags, not
+only strings in a package manifest. No installed runtime default may require
+a run-private recorder path. The normal optional observer/QC client uses the
+published interface, not the bootstrap views. If a separate release artifact
+is built, that build itself uses the same required timing route and its
+actual source/compiler/library/archive tuple is qualified. No rewrite of
+the public toolchain or altered reported compiler identity is permitted.
 
 ## Native controls and delivery
 
@@ -321,3 +433,15 @@ source repair. Those remain with their actual owner tasks.
 [make-overriding]: https://github.com/mirror/make/blob/4.4.1/doc/make.texi#L9210-L9266
 [make-shell]: https://github.com/mirror/make/blob/4.4.1/doc/make.texi#L4217-L4245
 [make-jobserver]: https://github.com/mirror/make/blob/4.4.1/doc/make.texi#L12334-L12408
+
+[leantar-release]: https://api.github.com/repos/Kha/leangz/releases/tags/v0.1.22-pre2
+[mimalloc-pin]: https://github.com/microsoft/mimalloc/commit/acf2fdd329f9dc2a7ffe3f12a133fe7175e39378
+[cadical-pin]: https://github.com/arminbiere/cadical/commit/c60730422e758ef1cebe7aeddf2dda31c996bf04
+[fetchcontent-source]: https://github.com/Kitware/CMake/blob/v4.4.5/Modules/FetchContent.cmake#L785-L796
+[cadical-make]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/cadical.mk
+[ctest-source]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/CMakeLists.txt
+[add-test]: https://github.com/Kitware/CMake/blob/v4.4.5/Help/command/add_test.rst
+[test-launcher]: https://github.com/Kitware/CMake/blob/v4.4.5/Help/prop_tgt/TEST_LAUNCHER.rst
+[toml-test]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/toml/test.sh
+[leanc-source]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/Leanc.lean
+[leanc-build]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/bin/leanc.in

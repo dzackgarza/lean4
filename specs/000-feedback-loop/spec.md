@@ -22,17 +22,32 @@ records the fixed existing timing authority and source evidence.
 - **FR-002**: Capture all actual setup/build/test and instrumented public/nested
   feedback work at the boundaries owned by the selected route. The initial
   producer uses the documented CMake/Make release path and the released QC
-  command-lifecycle interface at actual first-configure compiler, generated-rule
-  and nested leanmake tool boundaries described in
+  command-lifecycle interface at actual pinned dependency preparation,
+  first-configure compiler, generated-rule, nested leanmake tool and native
+  CTest/focused test/fixture boundaries described in
   [feature001 research](../001-native-build-observations/research.md).
   Preserve compiler-ID and try-compile attempts/results, archive/link work,
   jobserver semantics and actual signals/exits. Do not call an outer elapsed
   timer complete constituent coverage.
-- **FR-003**: Use the native focused Lake fixture selector while editing and
-  the complete mandatory source/build/test gates before release. Retain the
-  actual governing feedback tiers and configured budgets. Explicit dependency
-  preparation stays outside the focused edit loop; do not install toolchains
-  or dependencies implicitly inside a hook or raise a timeout to claim success.
+- **FR-003**: During editing, select one existing native case or one small
+  fixture file. The [shared rule][focused-policy] gives each focused process
+  a 60-second default bound. Full source builds, dependency preparation and
+  complete native suites remain explicit milestone/CI work, outside that loop.
+  A required slower scenario needs its measured cause, preparation and
+  explicit applicable bound in the existing plan; an unchanged timeout is
+  not permission to raise a limit, widen the selection or repeat the run.
+  Inspect retained stdout/stderr, exit/signal, exact selector and machine load
+  before choosing a concrete changed input. Run the regression once red and
+  once after the repair, reusing still-valid evidence.
+  Before optimizing an observed slow loop, use the existing shared
+  records/reader to record the [required measured triage table][timing-triage] in the
+  existing owning work artifact: operation, measured cost per call, actual call/fixture/
+  repetition multipliers, resulting aggregate cost, priority, proposed remedy
+  and remaining measured cost. Count overlapping/nested intervals at their
+  real boundaries without summing them as extra wall time. Prioritize measured
+  large costs and repeated small costs, repair the actual setup/call-count/
+  owner cause, then remeasure the affected case under its unchanged acceptance.
+  This is feedback maintenance, not a new product runtime SLA or record store.
 - **FR-004**: Reuse the shared normalized history and reader. Records are durable,
   correlated with the actual repository revision/command and shipped with the
   repository through normal authorized publication into `records/timing/`.
@@ -63,3 +78,6 @@ establishes none of that implementation evidence.
 
 [ai]: https://github.com/dzackgarza/ai/blob/main/specs/000-feedback-loop/tasks.md
 [qc]: https://github.com/dzackgarza/ai-review-ci/blob/main/specs/000-feedback-loop/tasks.md
+
+[focused-policy]: https://github.com/dzackgarza/ai/blob/7c57ecc7b8669ebaa945657e5e60df0f0761d3fb/AGENTS.global.md#L143-L152
+[timing-triage]: https://github.com/dzackgarza/ai/blob/7c57ecc7b8669ebaa945657e5e60df0f0761d3fb/spec-kit/workflows/README.md#L1884-L1939
