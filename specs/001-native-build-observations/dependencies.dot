@@ -1,0 +1,19 @@
+digraph NativeBuildObservations {
+  rankdir=TB;
+  node [shape=box];
+  "ai000:T001" -> "qc000:T001";
+  "qc000:T001" -> "qc000:T002";
+  "qc000:T002" -> "lean4_001:T001" [label="published base recorder"];
+  "lean4_001:T001" -> "lean4_001:T002";
+  "lean4_001:T002" -> "lean4_001:T003";
+  "lean4_001:T003" -> "lean4_001:T004";
+  "lean4_001:T004" -> "lean4_001:T005";
+  "lean4_001:T005" -> "lean4_001:T006";
+  "lean4_001:T006" -> "lean4_001:T007";
+  "lean4_001:T007" -> "qc000:T006" [label="initial 4.37 release"];
+  "qc000:T006" -> "qc000:T009";
+  "lean4_001:T007" -> "lean4_001:T008";
+  "lean4_001:T008" -> "notebook001:T003" [label="actual 4.32 checks"];
+  "lean4_001:T008" -> "notebook001:T004" [label="actual 4.36 checks"];
+  "qc000:T009" -> "notebook001:T003";
+}
