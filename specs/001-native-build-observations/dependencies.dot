@@ -6,11 +6,9 @@ digraph NativeBuildObservations {
   "qc000:T002" -> "qc000:T011" [label="published base recorder"];
   "qc000:T011" -> "lean4_001:T001" [label="complete descendant observations"];
   "qc000:T002" -> "lean4_001:T001" [label="same command/native-event interface"];
-  "lean4_001:T001" -> "lean4_001:T002";
-  "lean4_001:T002" -> "lean4_001:T003";
-  "lean4_001:T003" -> "lean4_001:T004";
-  "lean4_001:T004" -> "lean4_001:T005";
-  "lean4_001:T005" -> "lean4_001:T006";
+  "lean4_001:T002-T005" [label="T002–T005: complete native producer"];
+  "lean4_001:T001" -> "lean4_001:T002-T005";
+  "lean4_001:T002-T005" -> "lean4_001:T006" [label="joint required checks passed"];
   "lean4_001:T006" -> "lean4_001:T007";
   "lean4_001:T007" -> "qc000:T006" [label="initial 4.37 release"];
   "qc000:T006" -> "qc000:T009";

@@ -36,9 +36,11 @@ records the fixed existing timing authority and source evidence.
   records remain distinct. The complete shared observer records actual perf
   descendants, distinguishing failed-before-target from real target execution,
   without changing perf argv or measured children. Direct focused work uses the
-  same recorded entry. T001's initial TOML check uses its native configuration-free
-  CTest registration; the prepared-LAKE focused wrapper first runs after T002–T005,
-  with its actual outer configured-workspace load and nested config-free child.
+  same recorded entry. T001 independently qualifies only non-Lake routes.
+  The complete T002–T005 producer precedes every actual Lake invocation:
+  even workspace-free env performs installation/root/environment setup.
+  T006 retains both the native TOML CTest registration and prepared-LAKE
+  focused wrapper, including actual setup failures before child spawn.
 - **FR-003**: During editing, select one existing native case or one small
   fixture file. The [shared rule][focused-policy] gives each focused process
   a 60-second default bound. Full source builds, dependency preparation and
@@ -97,12 +99,14 @@ establishes none of that implementation evidence.
 
 Native first-invocation order is fixed in
 [feature001's source design](../001-native-build-observations/research.md#first-invocation-order-and-complete-suite-acceptance):
-T001 records ordinary CMake/leanmake bootstrap and independently qualifies the
-non-build test/case entries, including the direct configuration-free TOML CTest
-registration; it does not claim full-suite closure. The focused Lake wrapper's
-outer tests/lake workspace is configured even with prepared LAKE, so it waits
-for T002–T005 before its first invocation. T002–T005's
-native producer precedes T006's first complete registered suite, including real
+T001 records ordinary CMake/leanmake bootstrap and independently qualifies
+supported non-Lake test/case entries; it does not invoke Lake or claim full-suite
+closure. T002–T005 form one complete native-producer unit, preserving distinct
+implementation responsibilities. No child is delivered before that complete
+candidate passes its joint required checks. Its context begins before CLI
+installation discovery and root/environment selection, not only workspace
+loading. This producer precedes every actual Lake route and T006's first
+complete registered suite, including both original TOML routes and real
 pkg/misc_dir/Lake build paths. Every original final test remains required.
 Existing lakeprof and trace_timings analyses retain their native diagnostic
 meaning; reconstructed output timestamps never replace required observations.

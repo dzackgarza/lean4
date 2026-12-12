@@ -198,11 +198,15 @@ recover its internal computations.
 Place the shared context/reference types at the proposed low-level native
 `Lake.Util.Observation` owner, independent of Load and Build imports; this
 prevents a LoadConfig/BuildContext import cycle and adds no recorder. Use the
-same optional public run/consumer observation context before
-`LakeOptions.mkLoadConfig` computes the environment and resolves the root.
-Keep this context independent of `BuildContext`: the library caller supplies
-it on `LoadConfig`, the CLI initializes it once at its existing invocation
-owner, and `Workspace.Raw` retains it for `mkDepLoadConfig` and subsequent
+same optional public run/consumer observation context at the CLI invocation
+owner before `CliM.run` calls `findInstall?`, then through
+`LakeOptions.mkLoadConfig` while it resolves the root and computes the
+environment. The actual `Env.compute` work includes toolchain/cache/environment
+selection and parsing `LAKE_PKG_URL_MAP`; a missing workspace file does not
+remove this setup. Keep the context independent of `BuildContext`: the
+library caller supplies it before its actual environment/configuration work
+and on `LoadConfig`; the CLI initializes it once before installation
+discovery, and `Workspace.Raw` retains it for `mkDepLoadConfig` and subsequent
 `mkBuildContext`, including `Workspace.checkNoBuild`'s internally built config. The [dependency-config constructor][lake-resolve] must pass
 it when loading each materialized package. The existing public `loadPackage`
 route uses that same context. Do not start a second run at each package or
@@ -213,6 +217,7 @@ qualification uses the complete initial entry.
 
 | Existing source boundary | Actual observation and unchanged semantics |
 | --- | --- |
+| [CLI startup][lake-cli-main] CliM.run/findInstall?, mkLoadConfig and [Env.compute][lake-config-env] | Observe actual installation discovery, root resolution and environment/configuration selection before dispatch or child spawn. Keep missing-install/root and invalid LAKE_PKG_URL_MAP errors distinct from child outcomes. This applies to workspace-free env too; a process interval does not supply these semantic observations. |
 | [Load.Package][load-package] resolveConfigFile/loadConfigFile and [Load.Workspace][load-workspace] loadWorkspaceRoot | Observe actual path/language selection, system configuration, package configuration and package construction. Preserve Lean/TOML precedence, missing-file and malformed-config errors, search-path behavior and selected options. |
 | [Load.Lean.Elab][load-elab] importConfigFile/importConfigFileCore/elabConfigFile | Distinguish real source hashing/cache decision, cached module import, fresh parsing/header import/elaboration and actual module write. A warm configuration still imports/evaluates declarations; it is not a zero-work build reuse event. |
 | [Load.Lean.Elab][load-elab] importModulesUsingCache | Observe this invocation's actual header-environment cache hit or miss and real import work. The existing global environment cache remains unchanged and carries no run identity. Same-process reuse is distinct from reusing a configuration olean on disk. |
@@ -233,9 +238,14 @@ configuration or completed duration is inferred from a trace file's presence.
 T002 supplies this common context and its propagation. T003 observes actual
 load/evaluation/materialization bodies; T004 records the real configuration
 and import-cache choices; T005 exposes the complete initial CLI/library route.
-T001's independent no-config TOML fixture does not claim these later capabilities.
-T006 first runs their complete configured build/env controls, and T007
-qualifies the same public route in the fresh published consumer.
+The complete native-producer unit contains T002–T005. All its required
+initial-entry and component checks run from that complete candidate; no child
+is delivered on an incomplete setup observer. T001's independent qualification
+uses only supported non-Lake bootstrap/test routes. Every actual Lake route,
+including workspace-free env and the registered TOML test, waits for this
+producer before first invocation. T006 runs the full configured and
+workspace-free build/env/suite controls, and T007 qualifies the same public
+route in the fresh published consumer.
 
 The new `tests/lake/tests/buildObservations` fixture fixes these actual controls.
 Its valid Lean package uses the [existing rebuild fixture's DSL][rebuild-config]:
@@ -255,6 +265,7 @@ not assertions that this planning work ran them.
 | Interruption and concurrent configuration | Interrupt a deliberately entered long native configuration elaboration after its durable start; retain actual process outcome and unmatched work. Two real concurrent reconfigurations preserve the existing shared/exclusive try-lock behavior and error, rather than asserting both must succeed. No observer takes an additional scheduling lock. |
 | Root and local dependency | A real root requiring a committed local package records both packages' actual load/evaluation under the same run with distinct operation identities. Preserve actual materialization/update choices and dependency order. |
 | TOML and system configuration | Load a valid native TOML package, an invalid one and the actual absent/present system-config routes. Preserve parser/service-selection errors and defaults; only actual reads/parse/evaluation have spans. |
+| Workspace-free env and failed setup before spawn | Run the actual native TOML CTest registration after T002–T005 with no package configuration in its fixture directory. Its CLI startup, root/environment selection, actual Lean child and declared TOML cases have distinct observations. With LAKE_PKG_URL_MAP set to the literal `{`, retain the native invalid-JSON error before child spawn; require the actual failed setup outcome and no fabricated Lean/TOML-case execution. Preserve missing-install/root error paths and compare observer-off/on native outcomes. |
 | Complete entry parity | Real CLI build/env and library load/build expose the same setup semantics before build jobs; observer-off and observer-on native outputs/statuses/files match. Sink failure cannot satisfy history acceptance or silently fabricate earlier setup. |
 
 Retain the existing `tests/manifest`, `tests/postUpdate`,
@@ -276,13 +287,14 @@ that release's actual revision and documented invocation contract, without
 inventing a command name in this feature.
 
 The actual receiving QC design is committed at
-[533f04449eee26ea229ea0e3978ee1e6b93994b3][qc-design]. It selects the
+[5265a7f05088d04e94745728b567e490ad407b4d][qc-design]. It selects the
 same independently qualified descendant observer for compiler, shell and perf
 children, with actual task/exec identity, exact ordered command input and
 checked completeness. It preserves native compiler/cache identity and
 distinguishes QC002's acknowledged owned invocation from QC011's asynchronous
 child observations. This is the committed planning source; T001 still requires
 the actual compatible QC002/011 implementation release before its first run.
+The [governing feedback specification][qc-requirements] and its [consumer contract][qc-consumer-requirements] are committed at that same revision. They require complete QC011 before native Lean bootstrap and retain the full later profile closure. These committed specifications are requirements, not a claim that the recorder or native observer is already implemented.
 
 The pinned [root CMake configuration][root-cmake] rejects non-Makefile
 generators. Its [release preset][presets] selects Unix Makefiles, and the
@@ -423,9 +435,12 @@ semantic distinctions instead of inferring children from an enclosing span.
 | Only process-local compiler/PATH views | Rejected for the selected build/test route: they can alter compiler/cache identity and miss generated binaries, sourced fixtures and declared cases. The complete shared descendant observer leaves native tool selection unchanged. |
 | Existing native command/fixture/reporting helpers plus their remaining direct calls | Selected. Consume the same released QC000 T002 command interface for external commands and its admitted native-event ingress at in-process operations. No second runner, recorder, scheduler or universal function tracer is added. |
 
-T001 owns these concrete source attachments and their independent non-build
-qualification. The full selected suite and every package/build path wait for
-T002–T005 and are executed by T006, as fixed in the complete inventory below. Their executable/API spelling and compatible revision
+T001 owns the concrete non-Lake attachments and their independent
+qualification. The complete T002–T005 native-producer unit owns the Lake
+companions and initial semantic setup coverage. Its real component checks
+run only once the complete candidate is available. The full selected suite
+and every Lake/package/build path are executed by T006 after that producer,
+as fixed in the complete inventory below. Their executable/API spelling and compatible revision
 come from the released QC000 T002/T011 tuple. Native adapters consume that ingress;
 they define no second event vocabulary or recorder. This plan does not invent
 a client command or claim the old exit-only hook timer already supplies it.
@@ -445,28 +460,31 @@ interface under the active complete descendant observer. Preserve the
 [documented elab/benchmark routes][focused-native], sourced environment and
 existing helper/case semantics.
 
-T001's independent Lake test entry is the existing native CTest registration
-`tests/lake/tests/toml/test.sh`, whose [registration][ctest-source] sets its
-working directory directly to that configuration-free fixture and exports the
-actual TEST_VARS/stage PATH before `LAKE=lake ./test.sh`. Select that exact
-registered case with the ordinary CTest -R mechanism on the prepared OFF-stage1,
-retaining the generated environment and optional observation prefix. Its
-[script][toml-test] then calls `lake env lean --run Test.lean` in a directory
-without a lakefile; this initial env branch does not load a configured workspace
-or start Lake build jobs. Keep the real per-case QC ingress and outputs.
+The existing native CTest registration `tests/lake/tests/toml/test.sh`
+belongs to T006 after the complete T002–T005 producer. Its
+[registration][ctest-source] sets its working directory to the workspace-free
+fixture and exports the actual TEST_VARS/stage PATH before
+`LAKE=lake ./test.sh`. Select that same registered case with ordinary CTest -R
+on the prepared OFF-stage1; keep the generated environment and observation
+prefix. Its [script][toml-test] still calls `lake env lean --run Test.lean`.
+The absence of a lakefile avoids workspace loading and build jobs, but does
+not avoid `CliM.run/findInstall?`, `mkLoadConfig` root resolution or
+`Env.compute`. The latter can fail parsing LAKE_PKG_URL_MAP before spawning
+Lean. These actual semantic setup boundaries and their failures require the
+complete native producer; descendant process observations cannot replace
+them. Keep the actual child, every declared TOML case and original output.
 
-The documented [focused runner][test-runner] is a different route: it first
-changes to tests/lake and executes `$LAKE env bash -c ...` before entering the
-fixture. That directory has the actual [lakefile.toml][lake-tests-config].
-An explicit prepared LAKE avoids its default `lake query lake`, but does not
-remove this configured outer workspace load. Consequently the first invocation
-of this focused Lake wrapper belongs after T002–T005's initial-load/Job producer,
-at T006's full route qualification. Supply its explicitly prepared real LAKE,
-preserve cwd/argv/shell/exit, and record the outer configured load separately
-from the nested configuration-free TOML child and its declared cases. Preserve
-both native routes; do not replace the focused script or claim later observation
-covers an earlier unobserved load. All other package/load/build paths also wait
-for their actual native producer before first execution.
+The documented [focused runner][test-runner] additionally changes to
+tests/lake and executes `$LAKE env bash -c ...` before entering the fixture.
+That directory has the actual [lakefile.toml][lake-tests-config]. An explicit
+prepared LAKE avoids its default `lake query lake`, but does not remove this
+outer configured load. T006 qualifies this unchanged route after T002–T005
+too, distinguishing the outer setup/load, nested workspace-free env setup,
+real Lean child and declared cases. Supply the explicitly prepared real LAKE
+and preserve cwd/argv/shell/exit. Retain both native routes; direct Lean
+invocation is not a substitute for either acceptance. All other Lake
+CLI/library/package/load/build paths likewise wait for their actual native
+producer before first execution.
 #### Native measurement and repetition semantics
 
 [capture_and_measure][test-util] delegates to the existing
@@ -526,12 +544,15 @@ The selected independent N11 controls also require:
   header commands; two current snapshots execute neither. Failure of the first
   command does not invent the second, and failure/interruption of either
   preserves actual produced files, native result and incomplete observations.
-- Direct with_stage1 focused execution and the native configuration-free TOML
-  CTest registration produce the same native outputs/statuses with observation
-  disabled/enabled. After T002–T005, separately qualify the unchanged prepared-LAKE
-  focused wrapper: its real outer tests/lake configuration load and nested
-  config-free TOML child both have their own observations, with no hidden query/build.
-  Each entered TOML case has its original outcome.
+- T001's direct non-Lake with_stage1 focused execution produces the same
+  native outputs/statuses with observation disabled/enabled. After the complete
+  T002–T005 unit, T006 qualifies both the native TOML CTest registration and
+  unchanged prepared-LAKE focused wrapper. Observe actual CLI installation/
+  environment setup in both, the wrapper's additional outer tests/lake load,
+  real child and each entered TOML case, without a hidden query/build.
+  Invalid LAKE_PKG_URL_MAP=`{` fails in native setup before Lean is spawned;
+  record that error and no invented child/case. Each entered case otherwise
+  retains its original outcome.
   In an isolated copy, the committed valid/empty-file.toml with its [empty JSON expectation][toml-empty]
   passes and exits0; a nonempty expected table gives the native fail outcome
   and exit1,
@@ -607,28 +628,37 @@ attempts separately from its curl process outcome. The [toolchain restart
 owner][lake-resolve] retains its original explicit selection/exit behavior;
 the ordinary excluded toolchain/online tests stay excluded. No diagnostic
 credential or private environment value is copied into history. Actual
-Lake build jobs additionally require the T002–T005 native identity/action/cache
-producer. The same invocation must not be counted once per delegating wrapper.
+Every Lake invocation requires the complete T002–T005 initial context/setup
+and identity/action/cache producer before it runs, including routes without
+build jobs. The same invocation must not be counted once per delegating wrapper.
 
 ### First invocation order and complete suite acceptance
 
-T001 consumes the complete independently published QC002/011 tuple and supplies
-the entire entry/helper integration above plus the recorded CMake/leanmake bootstrap. Its independent qualification uses the actual
-non-build compiler/generated-program/header/Markdown and direct non-Lake focused
-routes, plus the configuration-free TOML CTest registration. The documented
-focused Lake wrapper loads tests/lake's configuration even with explicit LAKE;
-it is first qualified at T006 after the load producer, not at T001.
-It does not run or close the complete registered suite, a package Lake build,
-a Lake build benchmark or the project-server preparation before the native
-Job producer exists. Before their first invocation, T002–T005 must be complete
-and their actual published candidate interface selected. T006 then executes
-the complete registered suite and applicable native benchmark/source gates,
-including every original pkg/misc_dir/Lake build path and all case/fixture
-attachments. T007 publishes only after that closure. No original test or
-required final acceptance is omitted, and no later measurement is presented
-as evidence of an unobserved earlier execution.
+T001 consumes the complete independently published QC002/011 tuple and
+supplies recorded CMake/leanmake bootstrap plus the non-Lake entry/helper
+integration. Its independent qualification uses the actual compiler,
+generated-program, header, Markdown and direct non-Lake focused routes.
+It does not invoke Lake, run the TOML registration or close the full suite.
 
-N11's fixed first-producer controls retain the earlier compiler/header/TOML/
+The existing T002–T005 child IDs form one assignable complete native-producer
+unit. Their distinct context/identity, body, cache and initial CLI/library
+export responsibilities are implemented on the supported OFF source build
+before any of their real Lake entry checks. No child is marked delivered
+until the complete candidate passes their joint required component, setup,
+outcome, interruption and sink controls. The smallest existing native cases
+provide working feedback once that candidate can execute them; they do not
+replace the full suite or permit incomplete earlier history.
+
+Before the first actual Lake CLI/library invocation, select that complete
+candidate interface. T006 then executes the registered TOML case, the
+unchanged prepared-LAKE wrapper with both outer and inner setup, the complete
+registered suite and applicable native benchmark/source gates, including
+every original pkg/misc_dir/Lake build path and case/fixture attachment.
+T007 publishes only after that closure. No original test or final acceptance
+is omitted, and no later measurement is presented as evidence of an
+unobserved earlier execution.
+
+N11's fixed first-producer controls retain the earlier non-Lake compiler/header/
 measurement matrix and additionally use misc_dir/plugin's original compile,
 link and expected plugin failure, misc_dir/rc_sticky's native executable, and
 Markdown's actual one-example case. For the latter use section Plain with
@@ -639,7 +669,9 @@ exit1; no examples gives the existing exit2. Section filtering excludes the
 unselected example without fabricating a case. Require actual per-case starts/
 outcomes, interruption and sink-failure behavior with unchanged native output.
 
-At T006 run pkg/builtin_attr's actual build and pkg/rebuild's original sequence:
+At T006 retain the complete TOML-case matrix and both actual Lake routes above,
+including valid and invalid environment setup before spawn. Run
+pkg/builtin_attr's actual build and pkg/rebuild's original sequence:
 initial build, then every declared source edit, Basic rebuild and no-build
 success. Retain user_plugin and the path-with-spaces native assertions, a
 direct $LAKE example and its generated program, and the actual selected
@@ -973,4 +1005,9 @@ source repair. Those remain with their actual owner tasks.
 [ccache-current-wrappers]: https://ccache.dev/manual/latest.html#_using_ccache_with_other_compiler_wrappers
 [lake-tests-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/lakefile.toml
 
-[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/533f04449eee26ea229ea0e3978ee1e6b93994b3/specs/000-feedback-loop/research.md
+[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/5265a7f05088d04e94745728b567e490ad407b4d/specs/000-feedback-loop/research.md
+
+[lake-config-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
+
+[qc-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/5265a7f05088d04e94745728b567e490ad407b4d/specs/000-feedback-loop/spec.md
+[qc-consumer-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/5265a7f05088d04e94745728b567e490ad407b4d/specs/002-qc-contract/spec.md
