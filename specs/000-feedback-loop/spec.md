@@ -21,9 +21,10 @@ records the fixed existing timing authority and source evidence.
   is an input to QC T006/T009; those later tasks are not its prerequisites.
 - **FR-002**: Capture all actual setup/build/test and instrumented public/nested
   feedback work at the boundaries owned by the selected route. The initial
-  producer uses the documented CMake/Make release path, native CMake
-  instrumentation/configure evidence and nested leanmake execution observations
-  described in [feature001 research](../001-native-build-observations/research.md).
+  producer uses the documented CMake/Make release path and the released QC
+  command-lifecycle interface at actual first-configure compiler, generated-rule
+  and nested leanmake tool boundaries described in
+  [feature001 research](../001-native-build-observations/research.md).
   Preserve compiler-ID and try-compile attempts/results, archive/link work,
   jobserver semantics and actual signals/exits. Do not call an outer elapsed
   timer complete constituent coverage.
@@ -35,9 +36,12 @@ records the fixed existing timing authority and source evidence.
 - **FR-004**: Reuse the shared normalized history and reader. Records are durable,
   correlated with the actual repository revision/command and shipped with the
   repository through normal authorized publication into `records/timing/`.
-  Temporary raw CMake snippets are ingested before native cleanup. No CI-only
-  artifact, ignored local log or fixed-retention deletion substitutes for that
-  history. Publication does not autonomously commit unrelated user work.
+  The required records do not depend on temporary CMake diagnostics or automatic
+  snippet callbacks. Actual starts are durably accepted before execution; failed
+  recording/ingestion/publication cannot be hidden by a successful native
+  command. No CI-only artifact, ignored local log or fixed-retention deletion
+  substitutes for that history. Publication does not autonomously commit
+  unrelated user work.
 - **FR-005**: Preserve observed interruptions, unmatched starts and actual
   process outcomes. Do not invent a terminal native result or completed duration.
   Once feature001's native producer is available, its actual library/CLI events

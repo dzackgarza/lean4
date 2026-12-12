@@ -70,59 +70,143 @@ collector, background service, record store, scheduler or public category data
 packet. Sink failure is observable separately from the unchanged native result;
 it cannot silently satisfy the required complete-history check.
 
+### Causal identity through pure joins and renewal
+
+The source currently has no observation identity on `Job`. The change must
+preserve identities at the actual producer and transformation owners, not infer
+them from a caption or final task value. [Job.Basic][basic] defines the value
+and its pure `mapResult`/map/cast/caption operations; [Job.Monad][job] defines
+`zipResultWith`, `zipWith`, `add`, `mix` and collection folds. The pure
+`zipResultWith` constructs a fresh task from both inputs, and `collectArray`
+uses that path. Calling an IO sink from those pure signatures is not the design.
+
+Add optional run-scoped producer/dependency references to `Job` outside
+`JobState`. Pure unary transformations and `toOpaque` preserve the references;
+pure binary joins retain both ordered input families, including their input
+roles. The list/array/vector folds use that same rule. Reusing one producer in
+two input positions preserves both dependency roles while recording its actual
+execution once. Pure joins retain the existing native Task bind/map operations:
+they do not become new build-body spans, add child elapsed times, or introduce
+an observer scheduler. `Job.renew` preserves these references while leaving
+the native `JobState.renew` reset exactly as it is.
+
+Allocate an actual producer-occurrence identity in the existing IO context
+before `sync` invokes its action or `async`/mapM/bindM submits its continuation.
+Emit execution start only when the body really enters, with the native
+cancellation check before it. Thus synchronous work or an asynchronous body
+which finishes before registration already has its own observations.
+Registration later attaches the real caption, optional flag and target
+association to those references; it never retroactively supplies an execution
+start. A `bindM` result retains the incoming dependency family and the actual
+dynamically returned child's references. The [ensureJob producer][register]
+also runs `withLoggedIO x` before registration: observe that selected FetchM
+producer at its actual entry/outcome, including its native error path.
+
+The [build store][store] explicitly permits racing `fetchOrCreate` creation
+calls and returns the winner through `storeAndReturn`. Each creation which
+actually runs gets a distinct producer occurrence. Associate the BuildKey's
+authoritative result with the winning job without merging the losing attempt
+by key/caption or replaying the winner as fresh work on a memoized fetch.
+
+These are metadata and observations on the existing jobs, context, store and
+monitor, not another execution graph or result authority. The complete real
+producer references survive renewal, pre-registration completion and fan-in;
+raw results and native monitor disposition remain separate as above.
+
+T002 owns the complete identity/association change, including pure joins and
+store association; T003 owns the actual producer/body lifecycle observations;
+T006 closes their combined native controls. A real native link control uses
+two independent object jobs and two library jobs through the actual
+`collectArray(linkObjs).bindM` and `collectArray(linkLibs).mapM` path in
+[Common][common]. Both input families and every actual producer must appear;
+the unchanged executable output, argument order and native result remain the
+oracle. Repeat with renewal, completion before registration, one failed input,
+and a memoized reuse. The same family covers a dynamic bindM child, an
+ensureJob failure, and two real racing creators with one stored winner.
+No dependency is reconstructed from time overlap, captions, aggregate
+buildTime or replayed trace logs.
+
 ## Bootstrap before the new observer exists
 
 The producer first consumes the complete, independently published
 [QC feature000 T002 base recorder][qc] and [AI feature000 T001 contract][ai].
 It does not consume QC T006 or T009 to build their prerequisite. The exact
-ordering is in [dependencies.dot](dependencies.dot).
+ordering is in [dependencies.dot](dependencies.dot). T002 is a required future
+release of the existing QC owner; the baseline hook timer records at hook exit
+and is not already a command-lifecycle implementation. Bind the bootstrap to
+that release's actual revision and documented invocation contract, without
+inventing a command name in this feature.
 
 The pinned [root CMake configuration][root-cmake] rejects non-Makefile
 generators. Its [release preset][presets] selects Unix Makefiles, and the
 [upstream build guide][build-guide] uses `cmake --preset release` followed by
-`make -C build/release`. A Ninja log is therefore not a supported bootstrap
-source for this pin. On the inspected rack, the already installed `cmake`
-reported version 4.4.5; no CMake or Lean toolchain was installed for this plan.
+`make -C build/release`. Select that ordinary route with `USE_LAKE=OFF` and
+the preset's existing `LLVM=OFF` default for the first producer. A Ninja log
+is not a supported bootstrap source for this pin. The inspected rack already
+had CMake 4.4.5; this planning change installs or builds nothing.
 
-Use CMake's existing [Instrumentation API][cmake-instrumentation] on that
-supported generator. It emits actual compile, link and custom-command snippets
-with command, time and result and passes an index to a callback before removing
-its temporary snippets. QC T002's ordinary native-report ingestion publishes
-those records through its existing run-owned file. The actual compiler and
-linker [launcher interfaces][compiler-launcher] remain available for the shared
-recorder's start/outcome boundary; do not misuse the CTest-internal
-`RULE_LAUNCH_COMPILE` as a new project framework. CTest warning/error reports
-alone are not a record of all successful commands.
+### Comparison and authoritative lifecycle source
 
-Enable the native query before configuration through the documented process-local
-[`CMAKE_CONFIG_DIR`][cmake-config-dir]. The pinned CMake implementation
-[initializes instrumentation during `try_compile` too][cmake-source]. Initial
-compiler identification executes directly rather than through a target compiler
-launcher. Use the native [CMake script profiler][cmake-profiler] for those
-executed configure operations and the corresponding actual
-[compiler-identification outcomes][compiler-id] and
-[configure-log results][configure-log]. Do not label the whole configure
-interval as each compiler invocation. Preserve failed or interrupted configure
-evidence and unmatched observations without fabricating completed child results.
+| Candidate | Actual coverage and limit | Selected use |
+| --- | --- | --- |
+| CMake 4.4.5 instrumentation snippets | [InstrumentCommand][cmake-instrument-source] stores its start in memory, invokes the command, and writes a snippet only after return; configure snippets wait until generation. An interrupted command can leave no constituent start. CollectTimingData ignores callback status and then deletes the index and snippets. | Excluded from the required lifecycle path. No automatic snippet query/callback is enabled by the selected bootstrap. |
+| CMake script profile and configure log | [Profile entries][cmake-profile-source] and configure-log results are diagnostic output. Their existence does not establish the required durable command-start acknowledgement and checked record publication. | Optional diagnostics only; neither closes an interrupted command or replaces a missing required record. |
+| Standard compiler/linker launchers | [Compiler launchers][compiler-launcher] and [linker launchers][linker-launcher] prefix generated tool commands on this generator. Initial [compiler-identification][compiler-id] calls execute the compiler command directly, outside target launchers. | Useful native attachment points, but insufficient as the sole source. Do not use CTest-internal RULE_LAUNCH_COMPILE as a project mechanism. |
+| Released QC T002 command-lifecycle interface at the actual tool/rule boundary | Persists the actual start before invoking the original command, retains monotonic lifetime and exit/signal independently of recorder outcome, and uses the same existing normalized records and publication route. | Sole authoritative source for required bootstrap command lifecycles. Native build configuration supplies attachment points; it does not supply another recorder or runner. |
 
-CMake's generated-rule observations do not automatically observe commands inside
-the handwritten [stdlib Make file][stdlib-make] or [lean.mk][lean-make]. The
-pinned source offers `USE_LAKE=OFF`, `LEAN_BASH`, and the native Make tool/shell
-variables. For the initial producer build, select the existing leanmake route
-and place the same QC T002 recorder at those actual rule/tool execution
-boundaries, retaining each original shell and its flags, argv, working directory,
-environment, exit status, signals and Make jobserver descriptors. Use CMake's
-native observations for its own generated rules. This is a bounded bootstrap
-profile of the shared recorder, not a new build runner or a modified Make
-scheduler. T001 must prove coverage of both stages, initial compiler probes,
-try-compile work, archives, linking and nested leanmake work before it is called
-complete. No manual edit of `stage0/` is permitted.
+A required start must be durably accepted before its command begins. A failure
+to record cannot be reported as complete coverage. A completed native command
+keeps its actual exit/signal even when recording or later ingestion/publication
+fails; that separate failure prevents acceptance of the history. Interruption
+leaves an actual unmatched start and observed enclosing outcome, not a fabricated
+end. Do not infer current durations from replayed logs, overlap or captions.
+
+### Exact attachment points on the unchanged build route
+
+Use configuration-only tool views of the released QC command interface, each
+bound to the actual underlying executable and its existing arguments. They
+delegate execution and recording to that one interface; they implement no
+scheduler, recorder, toolchain or replacement build recipe. Their public
+stdout/stderr, cwd, environment, signals and child result remain those of the
+original tool. Record the actual executable identity as well as the view used.
+
+| Actual operation | Source-grounded attachment and required preservation |
+| --- | --- |
+| Source/environment preparation and the top-level configure, build and test commands | Invoke each actual command through the released QC interface. These enclosing records retain their real constituent records; they are not substituted for them. |
+| C/C++ compiler identification, direct configure queries, ABI/try-compile work, generated compilation and linking | At the first configure, select fixed compiler-command views through the documented [CMAKE_<LANG>_COMPILER][compiler-command] interface. Each view delegates to the exact original C or C++ compiler. This also covers direct compiler-ID calls that bypass target launchers; do not change CMake's compiler midway through a build tree or rely on a compiler argument list which the pinned handwritten Make files do not propagate. Require the unchanged compiler identity, version, ABI decisions and original argument sequence. |
+| Existing compiler-cache requests, when that cache launcher is actually selected | Keep the existing launcher and its cache behavior. The standard compiler-launcher setting may place the same QC interface around the actual cache command. That is a cache-request lifecycle, with an actual compiler child only on a miss; it is not a duplicate claim of compiler execution on a hit. No additional QC compiler-launcher layer is needed when the compiler view already owns that command. |
+| Generated archives and custom rules, including stage configure/build commands | Use corresponding fixed views for the actual archiver/ranlib tools and the documented [RULE_LAUNCH_CUSTOM][custom-launcher] prefix for custom commands. Use the documented [CMAKE_PROJECT_INCLUDE][project-include] configuration hook before the relevant targets are defined. Supply it explicitly to the initial root and both selected stage configurations using the pinned root's ordinary CMAKE_ARGS/STAGE0_ forwarding; verify their actual caches rather than assume propagation. |
+| Handwritten stdlib recipes | [stdlib.make.in][stdlib-make] already selects `SHELL := $(LEAN_BASH) -eo pipefail`. Point LEAN_BASH at the same released interface's shell view, retaining those exact flags. Preserve the existing `+` recursive rules and literal `$(MAKE)` calls. |
+| Inner leanmake recipes and actual Lean, C-compiler and archive invocations | [lean.mk.in][lean-make] has its own `/usr/bin/env bash -euo pipefail` shell. The selected non-LLVM route's existing EXTRA_LEANMAKE_OPTS slot supplies command-line overrides for that exact shell and the actual LEAN/LEANC/LEAN_AR command views, while retaining all existing LEANMAKE_OPTS. Use the corresponding STAGE0_ input for stage0. Do not overwrite the default option list or change either shell's flags. The actual stage0 templates have the same slots. |
+| Literal auxiliary tool commands in the selected native recipes | A process-local view of the actual named tool, such as the literal archiver or strip command, uses the same QC interface. Keep the real resolved binary and arguments. Recipe-shell, cache-request and tool-child records are distinct nested operations, not repeated measurements of one operation. |
+
+The root and stage configurations, native compiler commands, generated custom
+rules and nested Make tools must all pass their actual inherited context and
+[jobserver descriptors][make-jobserver]. The normal [command-line override rule][make-overriding] supplies the Make inputs; do not substitute an environment-only SHELL setting, which [GNU Make ignores here][make-shell]. Do not consume or manufacture Make tokens, add another
+parallel scheduler, force serial execution, or alter the configured build flags.
+The [pinned source][src-cmake] deliberately preserves recursive Make jobserver
+semantics. No manual edit of `stage0/`, generated recipe replacement or new
+CMake/Make runner is selected. A future configuration using LLVM or another
+compiler profile must qualify its actual option propagation before use; it
+cannot silently discard a native option to fit this profile.
+
+T001 must demonstrate the selected attachment coverage on both actual stages:
+initial compiler-ID and try-compile attempts, generated compile/link/custom
+commands, archives and nested leanmake tool calls. Its fixed controls include
+an interrupted generated compile/link command with a durable unmatched start;
+a completed command followed by failed recorder ingestion/publication, retaining
+the command's true result and failing the history check; and concurrent recursive
+Make work with unchanged jobserver/command outcomes. Every operation has one
+authoritative lifecycle source. Optional native diagnostic files are not counted
+as additional executions, and their absence or automatic cleanup cannot erase
+the required QC records because the selected route does not depend on them.
 
 The bootstrap uses the common recorder's ordinary durable pending records and
-authorized publication into `records/timing/`. The later QC T009 release retains
-its full selected-core integration and fresh-checkout acceptance. It is not a
-precondition of native T001. Existing heavy-work locks and configured parallelism
-apply to the future source build; this planning change performs no source build.
+authorized publication into `records/timing/`. A fresh checkout must read the
+published first-build history. Later QC T009 retains its complete selected-core
+integration and is not a precondition of native T001. Existing heavy-work locks
+and configured parallelism govern the future build; no source build is performed
+while authoring this plan.
 
 ## Native controls and delivery
 
@@ -226,3 +310,14 @@ source repair. Those remain with their actual owner tasks.
 [initial-manifest]: https://github.com/dzackgarza/lean-categories/blob/a1cee9e98fb3c5a0365d1179655783e808c33f6d/lake-manifest.json
 [initial-toolchain]: https://github.com/dzackgarza/lean-categories/blob/a1cee9e98fb3c5a0365d1179655783e808c33f6d/lean-toolchain
 [mathlib-toolchain]: https://github.com/leanprover-community/mathlib4/blob/9f5e3ee2890d150b4b0cd169c90365256c03287b/lean-toolchain
+
+[store]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Build/Store.lean
+[cmake-instrument-source]: https://github.com/Kitware/CMake/blob/v4.4.5/Source/cmInstrumentation.cxx#L414-L443
+[cmake-profile-source]: https://github.com/Kitware/CMake/blob/v4.4.5/Source/cmMakefileProfilingData.cxx
+[compiler-command]: https://github.com/Kitware/CMake/blob/v4.4.5/Help/variable/CMAKE_LANG_COMPILER.rst
+[linker-launcher]: https://github.com/Kitware/CMake/blob/v4.4.5/Help/prop_tgt/LANG_LINKER_LAUNCHER.rst
+[custom-launcher]: https://github.com/Kitware/CMake/blob/v4.4.5/Help/prop_gbl/RULE_LAUNCH_CUSTOM.rst
+[project-include]: https://github.com/Kitware/CMake/blob/v4.4.5/Help/variable/CMAKE_PROJECT_INCLUDE.rst
+[make-overriding]: https://github.com/mirror/make/blob/4.4.1/doc/make.texi#L9210-L9266
+[make-shell]: https://github.com/mirror/make/blob/4.4.1/doc/make.texi#L4217-L4245
+[make-jobserver]: https://github.com/mirror/make/blob/4.4.1/doc/make.texi#L12334-L12408
