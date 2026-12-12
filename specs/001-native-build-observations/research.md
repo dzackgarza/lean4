@@ -37,6 +37,8 @@ policy task owner; the pinned shared policy above is the present authority.
 | [Native build actions][common] | `buildAction` already brackets fresh work with a monotonic measurement. Saved trace reuse/replay is distinct from fresh execution. Replayed logs are not measurements of this run. |
 | [Module artifacts][module] and [package artifacts][package] | Native cache lookup, download, archive unpack and restore occur at different semantic boundaries. Some unpack work is outside a surrounding `buildAction` interval. Their executed intervals need their own observations. |
 | [Build index][index] and [recursive fetch][topological] | An outer `IndexBuildFn` wrapper does not intercept every fixed recursive fetch; standard module jobs have already been renewed when returned. Such a wrapper cannot supply the missing original-job/action history. |
+| [Native raw Task/value consumers][module] and [Library][library] | Transitive-import raw folds, direct waits and snapshot fetches can lose dependencies before a new pure Job is returned. Actual consumer association belongs before extraction, including failure/cancellation. |
+| [Workspace/config loading][load-workspace] and [config elaboration][load-elab] | CLI build/env and public library loading perform real work before BuildContext. The same optional context must reach those existing owners from the initial entry. |
 
 The monitor's disposition must remain distinct from raw `JobResult`. In the
 pinned `Run.lean`, a log at `cfg.failLv` takes precedence over cancellation;
@@ -92,7 +94,9 @@ the native `JobState.renew` reset exactly as it is.
 
 Allocate an actual producer-occurrence identity in the existing IO context
 before `sync` invokes its action or `async`/mapM/bindM submits its continuation.
-Emit execution start only when the body really enters, with the native
+The returned mapM/bindM Job carries that continuation's own allocated
+identity; a copied input metadata vector alone cannot identify the new
+continuation. Emit execution start only when the body really enters, with the native
 cancellation check before it. Thus synchronous work or an asynchronous body
 which finishes before registration already has its own observations.
 Registration later attaches the real caption, optional flag and target
@@ -125,6 +129,139 @@ and a memoized reuse. The same family covers a dynamic bindM child, an
 ensureJob failure, and two real racing creators with one stored winner.
 No dependency is reconstructed from time overlap, captions, aggregate
 buildTime or replayed trace logs.
+
+### Raw task bridges, waits and reused producer associations
+
+A Job field alone is insufficient. The [module owner][module]
+`collectImportsAux` takes each transitive-import job's raw `task`, folds
+Task operations and constructs `Job.ofTask`. Preserve its exact callback,
+sync flags, ordering and native bad-import/log behavior by expressing that
+same fold through existing `Job.zipResultWith`/map, or by explicitly carrying
+the same references across the raw bridge. A generic collectArray replacement
+with different error merging is not equivalent. `Job.ofTask` cannot infer
+parents from a bare Task. Every native bridge must supply its actual references.
+
+Value extraction is a second distinct boundary. Keep the existing signatures
+and results of `Job.wait`, `wait?`, `await` and `waitUnlessCanceled?`.
+Add one internal effectful association operation at the existing observer
+owner, taking the explicit optional current-consumer context, input role and
+the actual Job's producer references. Each native caller invokes it immediately
+before its unchanged wait/value extraction, including error, None and canceled
+paths. Existing FetchM/JobM carry BuildContext; the monitor and CLI pass the
+same context explicitly. No global task lookup, IO in pure operations,
+trace-derived provenance or wait-as-build-body span is introduced.
+
+| Pinned actual native consumption | Required association |
+| --- | --- |
+| [Module][module] collectImportsAux 93–117 | Preserve every real transitive-import input through the raw Task fold, without changing result/log merging. |
+| [Module][module] extraDepJob 655–716 | Associate the actual extra dependency before await and before its trace is consumed by setup. It is outside the later bindM chain; preserve its documented blocking/single-thread sequencing. |
+| [Package][package] 36–62 and [Library][library] 36–79, 97–104, 139–163 | Retain consumed dependencies before values are unwrapped and a new pure or collected Job is returned. A pure return does not erase work that the current producer actually used. |
+| [Module][module] snapshot fetch 279–284 and fetchTransImportArts 307–345 | A snapshot directly returns a stored Job. Associate this consumer with the actual stored producer at its wait, including input/metaExportInfo; do not create a fresh producer execution for reuse. |
+| [Store][store] 66–103 and [Index][index] 28–55 | Keep each real racing creator separate, associate the authoritative stored winner, and retain each later consumer's use of the memoized result without rerunning or renaming it. |
+| [Job.Monad][job] bindM's actual returned child and [Job.Register][register] ensureJob | Associate the real dynamic child as soon as it exists, before projecting its task. Retain the producer's consumed references through a pure/error return; a skipped or failed body invents no child. |
+| [Run][run] monitorBuild and [CLI][lake-cli-main] queryKind | Associate the actual selected/root job before nested Job/value unwrapping, using the same run context. A root consumer is not a new build execution. |
+| [Run][run] Workspace.checkNoBuild 444–453 | Its internally constructed noBuild configuration has no caller BuildConfig parameter. Inherit the same supplied Workspace observation context at this exact entry, preserving its native Boolean/default behavior and no-build disposition. |
+
+The fixed wait/value census at this pin is Module lines127,142,310,340,342,
+548,570–571,590,666,684,687,693,1383,1569,1584,1622,1708,1710,1759;
+Library54,68,77,98,141,150; Package38,52,54; Run335,430 and CLI1120.
+The underlying raw/unary/binary bridges are Job.Basic153,179,192,231 and
+Job.Monad158–159,177–210,257,270–272; registration/renewal, Store81–103,
+Index28–55 and Topological125 retain their existing association ownership.
+The pure getTrace use is already preceded by extraDep's actual await; it
+does not supply missing provenance. These exact public source owners and
+their callers, including the snapshot path, are T002's complete boundary
+inventory; the source pin fixes line locators rather than mutable-file offsets.
+The full pinned src/lake/Lake raw-task/wait and unqualified ofTask/record-field
+searches find no additional native Job bridge. Pure default/error/value
+constructors remain pure values and do not invent a producer execution; the
+other matched waits are the already inventoried native process or lock owners. Preserve canceled/failed inputs
+even when no value is returned. Use actual cold and memoized transitive imports,
+precompile/import-artifact snapshots, an extraDep target outside the final
+join, package/library paths and a dynamic child. Require the exact intended
+producer-to-consumer roles, original result/log behavior and unchanged output;
+warm reuse has associations without duplicate execution. Failure/cancellation
+controls retain the consumed producer and have no fabricated continuation
+body. T003 retains actual lifecycle meaning; T006 closes the complete native
+matrix. This adds references to existing execution ownership, not another
+dependency graph which schedules or computes results.
+
+### Configuration and workspace work before BuildContext
+
+The existing [CLI build/env entries][lake-cli-main] load the workspace before
+`BuildConfig` or `runBuild` exists. `env` can load and elaborate a real package
+configuration and then spawn a child without creating any build job. The
+[public load configuration][load-config] and [workspace loader][load-workspace]
+own that work; a later build observer or an outer subprocess interval cannot
+recover its internal computations.
+
+Place the shared context/reference types at the proposed low-level native
+`Lake.Util.Observation` owner, independent of Load and Build imports; this
+prevents a LoadConfig/BuildContext import cycle and adds no recorder. Use the
+same optional public run/consumer observation context before
+`LakeOptions.mkLoadConfig` computes the environment and resolves the root.
+Keep this context independent of `BuildContext`: the library caller supplies
+it on `LoadConfig`, the CLI initializes it once at its existing invocation
+owner, and `Workspace.Raw` retains it for `mkDepLoadConfig` and subsequent
+`mkBuildContext`, including `Workspace.checkNoBuild`'s internally built config. The [dependency-config constructor][lake-resolve] must pass
+it when loading each materialized package. The existing public `loadPackage`
+route uses that same context. Do not start a second run at each package or
+later build entry, put run state in a serialized configuration or global
+import cache, or add thread-local inference. An observer enabled only after
+workspace loading cannot claim it observed the earlier work; full-history
+qualification uses the complete initial entry.
+
+| Existing source boundary | Actual observation and unchanged semantics |
+| --- | --- |
+| [Load.Package][load-package] resolveConfigFile/loadConfigFile and [Load.Workspace][load-workspace] loadWorkspaceRoot | Observe actual path/language selection, system configuration, package configuration and package construction. Preserve Lean/TOML precedence, missing-file and malformed-config errors, search-path behavior and selected options. |
+| [Load.Lean.Elab][load-elab] importConfigFile/importConfigFileCore/elabConfigFile | Distinguish real source hashing/cache decision, cached module import, fresh parsing/header import/elaboration and actual module write. A warm configuration still imports/evaluates declarations; it is not a zero-work build reuse event. |
+| [Load.Lean.Elab][load-elab] importModulesUsingCache | Observe this invocation's actual header-environment cache hit or miss and real import work. The existing global environment cache remains unchanged and carries no run identity. Same-process reuse is distinct from reusing a configuration olean on disk. |
+| [Load.Lean][load-lean] loadLeanConfig and [Load.Lean.Eval][load-eval] LakefileConfig.loadFromEnv | Observe the existing public configuration evaluation boundary, including its native declaration/target/dependency/hook checks. Do not instrument every evaluator function or rerun a declaration to time it. |
+| [Load.Toml][load-toml] loadTomlConfig/loadLakeConfigCore/loadLakeConfig | Observe real file parsing/decoding and configured service selection. An absent system configuration selects the native default; it does not invent a read/parse span. |
+| [Load.Workspace][load-workspace] loadWorkspace/updateManifest and [Load.Resolve][lake-resolve] materializeDeps/updateAndMaterialize/addDepPackage' | Preserve the actual selected manifest/update/materialization route, dependency order and toolchain-restart behavior. Its real preparation/acquisition subprocesses keep T001's shared process observations, while in-process package work uses this same native ingress. |
+
+Retain the existing shared trace lock, exclusive configuration try-lock and
+their ordering. In particular, do not wait for the exclusive lock while holding
+the shared trace lock. Preserve the source's actual lock failure, the chosen
+trace options and reconfigure behavior. Fresh elaboration removes the old
+olean and writes/flushes the trace before elaborating; its later failure must
+not be reported as a successful artifact write or repaired by the observer.
+All starts/outcomes come from the existing actual body and finally/error paths.
+An interrupted import/elaboration can leave an unmatched start; no successful
+configuration or completed duration is inferred from a trace file's presence.
+
+T002 supplies this common context and its propagation. T003 observes actual
+load/evaluation/materialization bodies; T004 records the real configuration
+and import-cache choices; T005 exposes the complete initial CLI/library route.
+T001's independent no-config TOML fixture does not claim these later capabilities.
+T006 first runs their complete configured build/env controls, and T007
+qualifies the same public route in the fresh published consumer.
+
+The new `tests/lake/tests/buildObservations` fixture fixes these actual controls.
+Its valid Lean package uses the [existing rebuild fixture's DSL][rebuild-config]:
+separate lines `import Lake`, `open Lake DSL`, `package observedConfig`,
+`@[default_target]`, `lean_lib ObservedConfig`; its ObservedConfig.lean
+contains `def observedConfigValue : Nat := 7`. Use the normal
+`lake env lean --version` child and an actual library `loadWorkspace` client.
+The same package's normal `lake build` must produce its actual
+.lake/build/lib/lean/ObservedConfig.olean; that path runs only after T002–T005. These are future controls to implement and execute,
+not assertions that this planning work ran them.
+
+| Control | Fixed independent native and observation oracle |
+| --- | --- |
+| Cold, warm and changed Lean configuration | Cold loading creates the actual configuration olean/trace and records real elaboration/write; an unchanged warm load imports/evaluates without a new elaboration/write. Append a source comment to change the real hash, then require fresh elaboration; preserve the original native child/build result and artifacts. |
+| Forced reconfiguration and in-process header reuse | The existing `-R/--reconfigure` forces actual configuration elaboration. Load the same valid package twice in one real library process to exercise the existing header-environment cache; distinguish that hit from disk-olean reuse, and retain actual evaluation each time. |
+| Invalid source and native cache failure | Replace the valid source with a fixed syntactically invalid package, require the source's real error/failed entry, and compare olean/trace state with observation disabled. Do not turn a trace written before a failing elaboration into success. |
+| Interruption and concurrent configuration | Interrupt a deliberately entered long native configuration elaboration after its durable start; retain actual process outcome and unmatched work. Two real concurrent reconfigurations preserve the existing shared/exclusive try-lock behavior and error, rather than asserting both must succeed. No observer takes an additional scheduling lock. |
+| Root and local dependency | A real root requiring a committed local package records both packages' actual load/evaluation under the same run with distinct operation identities. Preserve actual materialization/update choices and dependency order. |
+| TOML and system configuration | Load a valid native TOML package, an invalid one and the actual absent/present system-config routes. Preserve parser/service-selection errors and defaults; only actual reads/parse/evaluation have spans. |
+| Complete entry parity | Real CLI build/env and library load/build expose the same setup semantics before build jobs; observer-off and observer-on native outputs/statuses/files match. Sink failure cannot satisfy history acceptance or silently fabricate earlier setup. |
+
+Retain the existing `tests/manifest`, `tests/postUpdate`,
+`tests/reservoirConfig` and `tests/translateConfig` native assertions.
+Their existing local fixture preparation, manifest version errors, selected
+post-update action and translation outputs remain authoritative. No optional
+online/toolchain test is promoted into the selected core merely for timing.
 
 ## Bootstrap before the new observer exists
 
@@ -484,6 +621,43 @@ facts those current consumers cannot reconstruct. Existing analysis is retained
 at its actual coverage; optional further analysis is not a new core prerequisite.
 
 
+### Existing Lake build benchmark after the OFF bootstrap
+
+The [existing build benchmark][build-benchmark] builds the stage3 standard
+library with stage2 and passes `LAKE_EXTRA_ARGS` through its existing
+lakeprof/measure.py wrappers. The initial `USE_LAKE=OFF` bootstrap uses
+leanmake and does not consume that Lake argument slot. Its initial OFF setting
+is therefore not evidence that the benchmark later exercised the Lake path.
+
+After T002–T005 supply the completely observed OFF-bootstrap stage1, configure
+an ordinary separate Unix Makefiles build directory with untyped
+`-DUSE_LAKE=ON` and
+`-DSTAGE1_PREV_STAGE=<exact qualified OFF-bootstrap stage1>`, retaining the
+same declared compiler, `LLVM=OFF`, prepared dependency and observation inputs.
+The [root CMake source][root-cmake] collects STAGE1_* cache options, skips a
+new stage0 when STAGE1_PREV_STAGE exists, and places STAGE1_ARGS after the
+default PREV_STAGE and CL_ARGS. The later stage1 therefore uses that qualified
+producer; stages2/3 inherit ON. Record the actual generated cache and commands
+during implementation rather than treating this source derivation as a build.
+
+Prepare the ordinary stage2 target. Its existing stage2 benchmark entry
+configures stage3 through stage3-configure, then uses the unchanged
+clean-stdlib/make_stdlib driver. The [stdlib make source][stdlib-make] ON branch
+really invokes the selected stage2 Lake and consumes LAKE_EXTRA_ARGS.
+Keep the exact benchmark targets, LAKE_OVERRIDE_LEAN/fake_root identities,
+compiler/runtime flags, native measurement scopes and existing lakeprof
+analysis. The wrappers and metrics remain unchanged; do not add a recorder
+child inside perf's measured target interval.
+
+Do not globally switch the old OFF tree to ON and assume the same producer
+chain: the root also forwards this setting toward stage0, whose normal hash
+configuration changes before its own stdlib is forced OFF. Reusing the complete
+qualified stage1 through the supported override avoids an unobserved old
+stage0 Lake and requires no hash patch. T006 qualifies this actual optional or
+registered benchmark route when selected, while preserving every original
+suite obligation. This feature requests no additional benchmark target,
+metric or planning-time benchmark run.
+
 ### Build-time compiler views and the distributed compiler
 
 The compiler-command views are build inputs. They must not become the
@@ -725,3 +899,23 @@ source repair. Those remain with their actual owner tasks.
 [lake-cache-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Cache.lean
 
 [lake-resolve]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Resolve.lean
+
+[library]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Build/Library.lean
+
+[load-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Config.lean
+
+[load-workspace]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Workspace.lean
+
+[load-package]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Package.lean
+
+[load-elab]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Lean/Elab.lean
+
+[load-lean]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Lean.lean
+
+[load-eval]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Lean/Eval.lean
+
+[load-toml]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Load/Toml.lean
+
+[workspace-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Workspace.lean
+
+[rebuild-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/rebuild/lakefile.lean

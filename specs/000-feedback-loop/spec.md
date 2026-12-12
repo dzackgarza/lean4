@@ -95,3 +95,10 @@ native producer precedes T006's first complete registered suite, including real
 pkg/misc_dir/Lake build paths. Every original final test remains required.
 Existing lakeprof and trace_timings analyses retain their native diagnostic
 meaning; reconstructed output timestamps never replace required observations.
+Configured Lake workspace/configuration loading is observed from the initial
+entry with the same context before BuildContext, including actual import,
+evaluation, cache choice and dependency materialization. Native waits, raw
+task bridges and snapshot reuse preserve the actual consumer associations
+without inventing execution. The existing Lake build benchmark uses the
+source-supported separately configured ON stage chain after the complete
+OFF bootstrap; an OFF leanmake run does not claim Lake benchmark coverage.
