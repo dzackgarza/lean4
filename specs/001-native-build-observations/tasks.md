@@ -151,7 +151,7 @@ Paths: .github/workflows/ci.yml, doc/dev/**, :(glob)records/timing/**
   the joint T002–T005 CLI/library producer. At the existing ci.yml push-tag
   owner, reserve only cas-native-build-* with ordered ['*','!cas-native-build-*'].
   Preserve every existing ordinary tag, branch, PR, merge, dispatch and
-  schedule selector, and the actual all-workflow trigger inventory. Document
+  schedule selector, and the complete workflow definitions and file inventory. Document
   the accepted exact-source Linux publication route at its existing release
   documentation owner. No observation implementation, build, workflow disable,
   repository-wide immutability change or unqualified release is part of this
@@ -160,15 +160,18 @@ Paths: .github/workflows/ci.yml, doc/dev/**, :(glob)records/timing/**
   through this exact source and T006 qualifies it before T007 publishes.
   **Focused source check**: run the literal [T011 source-policy command](#t011-source-policy-check)
   below against the actual candidate files and pinned pre-edit source,
-  with the unchanged configured commit hook. It checks the parsed event
-  selectors, not a working-tree diff, and still rejects the unchanged wildcard
+  with the unchanged configured commit hook. It checks complete parsed workflow definitions, not a working-tree diff, and still rejects the unchanged wildcard
   policy after a commit. This source action has no native Job body.
   **Complete acceptance**: that command must preserve the complete workflow
-  file inventory and every parsed event selector except the one ordered
-  push-tag exclusion. It decides reserved and ordinary tag cases, master push,
+  file inventory and every parsed workflow mapping, including jobs, runners,
+  permissions, steps and event selectors, except the one ordered push-tag
+  exclusion. It decides reserved and ordinary tag cases, master push,
   unfiltered pull requests and merge groups, the exact schedule, and unchanged
   manual-dispatch inputs. Missing, reversed or broadened exclusions, altered
-  ordinary selectors, and duplicate YAML keys fail. The release documentation
+  ordinary selectors, disabled ordinary CI jobs, changed job runners, and
+  duplicate YAML keys fail. The fixed ordinary-job controls insert a false
+  condition on the ci.yml configure job and replace its ubuntu-latest runner
+  with windows-latest; both must reject even with the correct tag exclusion. The release documentation
   must describe this same exact-source Linux route. T006 still qualifies the
   final source and complete native suite before T007 publication. Ordinary
   hooks/review/publication apply; no test or original acceptance is disabled.
@@ -240,13 +243,13 @@ actual = {
     if p.is_file() and p.suffix in (".yml", ".yaml")
 }
 require(actual == paths, "workflow inventory changed")
-before = {p: parse(git("show", BASE + ":" + p))["on"] for p in paths}
-after = {p: parse(Path(p).read_text())["on"] for p in paths}
-require(before[CI]["push"]["tags"] == ["*"], "wrong pinned tag policy")
+before = {p: parse(git("show", BASE + ":" + p)) for p in paths}
+after = {p: parse(Path(p).read_text()) for p in paths}
+require(before[CI]["on"]["push"]["tags"] == ["*"], "wrong pinned tag policy")
 expected = deepcopy(before)
-expected[CI]["push"]["tags"] = ["*", "!cas-native-build-*"]
+expected[CI]["on"]["push"]["tags"] = ["*", "!cas-native-build-*"]
 require(json.dumps(after, sort_keys=True) == json.dumps(expected, sort_keys=True),
-        "trigger change differs from the single allowed exclusion")
+        "workflow change differs from the single allowed exclusion")
 
 # These are exactly the two permitted patterns, not a general Actions emulator.
 def selected(patterns, ref):
@@ -259,7 +262,7 @@ def selected(patterns, ref):
             admitted = not negative
     return admitted
 
-patterns = after[CI]["push"]["tags"]
+patterns = after[CI]["on"]["push"]["tags"]
 for tag, want in (
     ("cas-native-build-" + BASE, False),
     ("cas-native-build-", False),
@@ -270,22 +273,23 @@ for tag, want in (
     ("release/check", False),
 ):
     require(selected(patterns, tag) == want, "wrong tag selection: " + tag)
-require(after[CI]["push"]["branches"] == ["master"], "master push changed")
-require(after[CI]["pull_request"] == before[CI]["pull_request"] is None,
+require(after[CI]["on"]["push"]["branches"] == ["master"], "master push changed")
+require(after[CI]["on"]["pull_request"] == before[CI]["on"]["pull_request"] is None,
         "unfiltered pull-request selection changed")
-require(after[CI]["merge_group"] == before[CI]["merge_group"] is None,
+require(after[CI]["on"]["merge_group"] == before[CI]["on"]["merge_group"] is None,
         "unfiltered merge-group selection changed")
-require(after[CI]["schedule"] == [{"cron": "0 7 * * *"}],
+require(after[CI]["on"]["schedule"] == [{"cron": "0 7 * * *"}],
         "schedule changed")
-require(after[CI]["workflow_dispatch"] == before[CI]["workflow_dispatch"],
+require(after[CI]["on"]["workflow_dispatch"] == before[CI]["on"]["workflow_dispatch"],
         "manual release input or dispatch changed")
-print("PASS: exact reserved-tag exclusion; complete trigger inventory preserved")
+print("PASS: exact reserved-tag exclusion; complete workflow definitions preserved")
 PY
 ```
 
 This inline acceptance command is task text, not a new permanent checker,
 workflow, runtime gate or build. Its exact parsed-tree comparison covers all
-unchanged selectors, including events not enumerated by the small tag examples.
+unchanged workflow definitions, including jobs and events not enumerated by
+ the small tag examples.
 No source build, tag push or release is performed by the working check.
 
 ### Unit 3: T002, T003, T004, T005 — Complete native observation producer

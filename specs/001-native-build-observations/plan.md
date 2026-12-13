@@ -271,8 +271,10 @@ cleanup remains owned by the fixture; do not manually remove build trees.
 
 T011 has a separate [literal source-policy command](tasks.md#t011-source-policy-check).
 It parses the actual workflow files with the already prepared Python/PyYAML
-environment and compares their complete trigger inventory with pinned97c12b4,
-allowing only the ordered reserved-tag exclusion. The fixed ordinary and reserved
+environment and compares their complete parsed workflow definitions and file
+inventory with pinned97c12b4, allowing only the ordered reserved-tag exclusion.
+The fixed disabled-configure-job and changed-runner controls reject ordinary
+CI changes even when the reserved-tag exclusion is correct. The fixed ordinary and reserved
 tags, master push, pull-request/merge-group selection, schedule and manual inputs
 have command-decided outcomes. It checks the actual candidate even after commit;
 an empty working-tree diff cannot pass an unchanged wildcard policy. No source
