@@ -269,6 +269,16 @@ producer/harness build or install in a working command. The selected executable 
 the actual built producer, not a scenario server. Existing native fixture
 cleanup remains owned by the fixture; do not manually remove build trees.
 
+T011 has a separate [literal source-policy command](tasks.md#t011-source-policy-check).
+It parses the actual workflow files with the already prepared Python/PyYAML
+environment and compares their complete trigger inventory with pinned97c12b4,
+allowing only the ordered reserved-tag exclusion. The fixed ordinary and reserved
+tags, master push, pull-request/merge-group selection, schedule and manual inputs
+have command-decided outcomes. It checks the actual candidate even after commit;
+an empty working-tree diff cannot pass an unchanged wildcard policy. No source
+build, tag push, new permanent checker or second workflow enters this command.
+T006 still qualifies the exact final source and T007 its published archive.
+
 Before claiming an implementation unit complete, build its actual affected
 native dependency closure and pass its relevant native tests. Before complete release, pass the
 upstream mandatory build/test gates and N12 on the published tuple. Private

@@ -158,18 +158,135 @@ Paths: .github/workflows/ci.yml, doc/dev/**, :(glob)records/timing/**
   source-policy action.
   **After**: T001. **Supplies**: the complete T002–T005 unit; T005 retains FR009
   through this exact source and T006 qualifies it before T007 publishes.
-  **Focused source check**: `git diff --check -- .github/workflows/ci.yml`,
-  with the unchanged configured commit hook. This source-policy action has
-  no native Job body; its source check is not represented as an observation
-  runtime test.
-  **Complete acceptance**: inspect the actual workflow triggers under their
-  published GitHub semantics, preserve the whole existing inventory,
-  and verify the exact fixed controls: cas-native-build-<full commit> is
-  excluded only from the former wildcard push-tag build; v4.37.0-rc2 and
-  release-check retain ordinary tag behavior; master push and pull request
-  retain their original selectors. Merge, dispatch and schedules are unchanged.
-  The source-qualified complete producer/suite still runs at T006. Ordinary
+  **Focused source check**: run the literal [T011 source-policy command](#t011-source-policy-check)
+  below against the actual candidate files and pinned pre-edit source,
+  with the unchanged configured commit hook. It checks the parsed event
+  selectors, not a working-tree diff, and still rejects the unchanged wildcard
+  policy after a commit. This source action has no native Job body.
+  **Complete acceptance**: that command must preserve the complete workflow
+  file inventory and every parsed event selector except the one ordered
+  push-tag exclusion. It decides reserved and ordinary tag cases, master push,
+  unfiltered pull requests and merge groups, the exact schedule, and unchanged
+  manual-dispatch inputs. Missing, reversed or broadened exclusions, altered
+  ordinary selectors, and duplicate YAML keys fail. The release documentation
+  must describe this same exact-source Linux route. T006 still qualifies the
+  final source and complete native suite before T007 publication. Ordinary
   hooks/review/publication apply; no test or original acceptance is disabled.
+
+#### T011 source-policy check
+
+Run this one source-only command from the repository root. The prepared author
+environment supplies Python 3 and its existing PyYAML parser; verify that import
+during preparation, outside the focused command. On the inspected Rack author
+environment it is PyYAML 6.0.1 at `/usr/lib/python3/dist-packages/yaml`. Missing
+parser preparation fails rather than installing tools in the working check.
+The loader preserves the literal `on` key with YAML 1.2 boolean spelling while
+retaining null, boolean and string values as distinct types; the mapping
+constructor rejects duplicate keys. The only permitted patterns are checked literally; the fixed tag
+cases apply GitHub's documented ordered exclusion and `*`-does-not-match-`/`
+semantics, not a second workflow engine. See the existing
+[GitHub workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore).
+
+```sh
+python3 - <<'PY'
+from copy import deepcopy
+from pathlib import Path
+import re
+import json
+import subprocess
+import yaml
+
+BASE = "97c12b4b3a30da846df0acb6ea9bedffa21428ea"
+CI = ".github/workflows/ci.yml"
+
+def require(ok, message):
+    if not ok:
+        raise SystemExit(message)
+
+class WorkflowLoader(yaml.SafeLoader):
+    pass
+
+WorkflowLoader.yaml_implicit_resolvers = {
+    key: [(tag, pattern) for tag, pattern in rules
+          if tag != "tag:yaml.org,2002:bool"]
+    for key, rules in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+WorkflowLoader.add_implicit_resolver(
+    "tag:yaml.org,2002:bool", re.compile(r"^(?:true|false)$", re.I), list("tTfF"))
+
+def unique_mapping(loader, node):
+    result = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=True)
+        require(key not in result, "duplicate YAML key: " + str(key))
+        result[key] = loader.construct_object(value_node, deep=True)
+    return result
+
+WorkflowLoader.add_constructor("tag:yaml.org,2002:map", unique_mapping)
+def parse(text):
+    return yaml.load(text, Loader=WorkflowLoader)
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True)
+
+paths = {
+    p for p in git("ls-tree", "-r", "--name-only", BASE,
+                  "--", ".github/workflows").splitlines()
+    if Path(p).parent == Path(".github/workflows")
+    and Path(p).suffix in (".yml", ".yaml")
+}
+actual = {
+    str(p) for p in Path(".github/workflows").iterdir()
+    if p.is_file() and p.suffix in (".yml", ".yaml")
+}
+require(actual == paths, "workflow inventory changed")
+before = {p: parse(git("show", BASE + ":" + p))["on"] for p in paths}
+after = {p: parse(Path(p).read_text())["on"] for p in paths}
+require(before[CI]["push"]["tags"] == ["*"], "wrong pinned tag policy")
+expected = deepcopy(before)
+expected[CI]["push"]["tags"] = ["*", "!cas-native-build-*"]
+require(json.dumps(after, sort_keys=True) == json.dumps(expected, sort_keys=True),
+        "trigger change differs from the single allowed exclusion")
+
+# These are exactly the two permitted patterns, not a general Actions emulator.
+def selected(patterns, ref):
+    admitted = False
+    for pattern in patterns:
+        negative = pattern.startswith("!")
+        body = pattern[1:] if negative else pattern
+        regex = re.escape(body).replace(r"\*", "[^/]*")
+        if re.fullmatch(regex, ref):
+            admitted = not negative
+    return admitted
+
+patterns = after[CI]["push"]["tags"]
+for tag, want in (
+    ("cas-native-build-" + BASE, False),
+    ("cas-native-build-", False),
+    ("v4.37.0-rc2", True),
+    ("release-check", True),
+    ("cas-native-building-check", True),
+    ("cas-native-build", True),
+    ("release/check", False),
+):
+    require(selected(patterns, tag) == want, "wrong tag selection: " + tag)
+require(after[CI]["push"]["branches"] == ["master"], "master push changed")
+require(after[CI]["pull_request"] == before[CI]["pull_request"] is None,
+        "unfiltered pull-request selection changed")
+require(after[CI]["merge_group"] == before[CI]["merge_group"] is None,
+        "unfiltered merge-group selection changed")
+require(after[CI]["schedule"] == [{"cron": "0 7 * * *"}],
+        "schedule changed")
+require(after[CI]["workflow_dispatch"] == before[CI]["workflow_dispatch"],
+        "manual release input or dispatch changed")
+print("PASS: exact reserved-tag exclusion; complete trigger inventory preserved")
+PY
+```
+
+This inline acceptance command is task text, not a new permanent checker,
+workflow, runtime gate or build. Its exact parsed-tree comparison covers all
+unchanged selectors, including events not enumerated by the small tag examples.
+No source build, tag push or release is performed by the working check.
 
 ### Unit 3: T002, T003, T004, T005 — Complete native observation producer
 
