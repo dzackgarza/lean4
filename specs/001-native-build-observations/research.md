@@ -724,7 +724,39 @@ After T002–T005 supply the completely observed OFF-bootstrap stage1, configure
 an ordinary separate Unix Makefiles build directory with untyped
 `-DUSE_LAKE=ON` and
 `-DSTAGE1_PREV_STAGE=<exact qualified OFF-bootstrap stage1>`, retaining the
-same declared compiler, `LLVM=OFF`, prepared dependency and observation inputs.
+same declared compiler, `LLVM=OFF`, pinned dependency identities and observation
+inputs. Before configuring this separate root, use T001's complete recorded
+preparation at that root as follows. Let `qualified_on_build` name its absolute
+build directory and set `on_mimalloc` to
+`$qualified_on_build/mimalloc/src/mimalloc`. This literal layout is required:
+[src/CMakeLists.txt][src-cmake] copies `../mimalloc/src/mimalloc/include/mimalloc.h`
+relative to each stage build, and [src/runtime/CMakeLists.txt][runtime-cmake]
+uses that same sibling's `include` and `src` directories. An absolute
+FetchContent override pointing only at the OFF tree does not supply them.
+
+Materialize the pinned mimalloc source in that exact ON-root path through
+ordinary recorded Git commands. A cold local reuse may clone the already
+verified OFF-root checkout with `git clone --no-hardlinks --no-checkout`,
+then check out `acf2fdd329f9dc2a7ffe3f12a133fe7175e39378` detached; ordinary
+recorded acquisition of that same pin also remains valid. Verify the actual
+commit, clean source contents and required header/runtime-source files at the
+new path before root configuration. For an existing prepared ON-root checkout,
+record and verify that actual source and its reuse; do not invent a fetch or
+silently repair a changed/missing input. Run materialization, integrity checks
+and failures through the same released QC T002/T011 observation interface.
+
+Only after that succeeds, bind
+`-DFETCHCONTENT_SOURCE_DIR_MIMALLOC=<absolute ON-root mimalloc path>` in the
+new root's configure arguments. Preserve the already verified LEANTAR and all
+three CADICAL/CADICAL_LIB/CADICAL_INCLUDE_DIR inputs, compiler/cache commands,
+flags and observation context; their supported absolute paths may be reused.
+Do not remove the override and let CMake acquire the source without the
+required observations. Qualify cold/reused ON-root preparation and wrong-pin,
+missing-header/source, interrupted-copy/checkout and record-failure controls;
+a failed preparation stops before configuration. This same per-root
+preparation is mandatory for the archive's ON stage2 even when the optional
+benchmark is not selected.
+
 The [root CMake source][root-cmake] collects STAGE1_* cache options, skips a
 new stage0 when STAGE1_PREV_STAGE exists, and places STAGE1_ARGS after the
 default PREV_STAGE and CL_ARGS. The later stage1 therefore uses that qualified
@@ -866,7 +898,8 @@ occur after qualification. If a separate archive build is necessary, its whole
 actual preparation, OFF-to-ON construction and native acceptance run under
 the same required observations before installation.
 
-T007 owns one narrow maintained-fork publication-policy change in the existing
+T005, within the complete T002–T005 predecessor unit, owns one narrow
+maintained-fork publication-policy source change in the existing
 `.github/workflows/ci.yml`: use the [documented ordered tag patterns][tag-filters]
 `['*', '!cas-native-build-*']` for its push trigger. This reserves only the
 versioned `cas-native-build-<full source commit>` namespace for these already
@@ -876,7 +909,12 @@ workflows has no other tag-push or release/create build trigger; recheck the
 actual release source before delivery. This is an explicit reviewed owner
 change, not a disabled workflow, token-based event suppression or skipped
 native acceptance. No new workflow, repository, build runner or artifact
-registry is introduced.
+registry is introduced. T005 includes this source change and the reusable
+release instructions before T006's exact-final-source build and full native
+qualification. T006 qualifies that complete source; T007 consumes its
+qualified stage2, verifies the already established policy and performs
+installation, fresh-client qualification and publication. T007 does not own
+a policy edit that would first change the qualified source after T006.
 
 After the complete native and fresh-client checks, the authorized publisher
 creates the exact-source tag, verifies its remote target, and uses the
@@ -890,11 +928,14 @@ gh release create "$release_tag" "$archive" "$checksums" \
 The notes bind the source commit, generated build/install tuple, complete
 native acceptance, archive digest, shared timing publication and actual
 consumer profile. Verify the published tag target and downloaded asset bytes.
-The immutable-release requirement uses GitHub's existing
-[release-immutability policy][release-immutability], which the authorized
-repository owner must verify or enable before this new release is published.
-A draft is mutable, and a digest alone does not establish platform-enforced
-tag/asset immutability. No tag force-update or asset replacement closes T007.
+Retain the exact source-tag and downloaded-asset identities for this release:
+no tag force-update or asset replacement is permitted. If GitHub's existing
+[release-immutability policy][release-immutability] is already enabled, use its
+protection and record that fact; a draft is still mutable. Enabling or changing
+a repository-wide setting is not a delivery prerequisite or an assigned task.
+The required native qualification, consumer pinning, published digest and
+no-replacement obligations apply independently of that optional platform
+setting; do not describe a digest alone as platform enforcement.
 
 Fresh-client N12 runs outside the producing checkout and without its build
 directories or private recorder paths. Use the actual required native Linux
@@ -1111,3 +1152,5 @@ source repair. Those remain with their actual owner tasks.
 [tag-filters]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore
 [release-cli]: https://cli.github.com/manual/gh_release_create
 [release-immutability]: https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes
+
+[runtime-cmake]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/runtime/CMakeLists.txt#L22-L32
