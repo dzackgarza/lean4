@@ -24,7 +24,8 @@ not a mandate to wrap each compiler/linker/child command. Existing capture, outc
 and native aggregation/trimming remain unchanged.
 
 T001 qualifies the recorded CMake/leanmake bootstrap and supported non-Lake
-entries. T002–T005 form one assignable complete native-producer unit, with
+entries. The separate complete T011 source-policy producer precedes the unchanged
+T002–T005 assignable complete native-producer unit, with
 distinct context/identity, body, cache and initial-export responsibilities.
 No child is delivered before the complete candidate passes its joint checks.
 Every actual Lake route waits for this producer, including the workspace-free
@@ -58,10 +59,12 @@ before the first native setup, build or check. This producer does not depend on
 QC T006 or T009, whose selected Lean capability consumes it. A QC implementation
 that merely assumes a future native callback is incomplete.
 
-The [DOT graph](dependencies.dot) fixes the producer edges. Initial T001–T007
+The [DOT graph](dependencies.dot) fixes the producer edges. Initial T001–T007 and the T011 source-policy child
 are complete before QC T006; QC T009 joins that adapter with the actual selected
-Python/Sage and hook/focused capabilities. T008 qualifies additional actual
-notebook pins before their use, without blocking the initial core. The normal
+Python/Sage and hook/focused capabilities. After CAS T172, T009 completely ports/qualifies/publishes4.32, then T010
+completes4.36.0-rc2. T008 retains the full historical aggregate; the individual
+published producers precede Notebook001 T003 and T004/T012/T014 respectively.
+They do not block the initial core. The normal
 owner task files remain the completion authority; no parallel status registry
 is introduced.
 
@@ -240,9 +243,11 @@ the release.
 
 | Milestone | Tasks | Complete result |
 | --- | --- | --- |
-| Native observations | T001–T006 | Complete original-job/action/cache observations through actual library and CLI paths, with fixed N01–N11 and N13 controls and unchanged native semantics |
+| Native observations | T001–T006, with preceding T011 policy | Complete original-job/action/cache observations through actual library and CLI paths, with fixed N01–N11 and N13 controls and unchanged native semantics |
 | Initial Linux release | T007 | Complete recorded construction, published compatible native archive and independent fresh-consumer N12 proof, including N10 and the entire N13 matrix, for separate QC T006 |
-| Additional actual callers | T008 | Qualified producer builds for the preserved notebook 4.32 and 4.36.0-rc2 uses before their first checks; no change to the initial core gate |
+| Historical4.32 | T009 after T007/T172 | Exact8c9756b source, native build inputs and full fixed N01–N13/installed c1e8375–4c6feda qualification, before Notebook001 T003 |
+| Historical4.36 | T010 after T009 | Exactb35cb10 source, Mathlib5d0d3c0 manifest and full fixed N01–N13/installed qualification, before Notebook001 T004/T012/T014 |
+| Complete historical release | T008 after both children | Preserve the entire original additional-caller obligation; no effect on initial T172/QC006/009 |
 
 Every task has concrete source/test ownership and a dependency in
 [tasks.md](tasks.md). No implementation checkbox is closed by writing a document
@@ -252,8 +257,15 @@ or by a source-only review.
 
 The fixed [N01–N13 cases](spec.md#fixed-native-acceptance-cases) require actual
 native runs and outputs. For focused development use the existing
-`LAKE=<selected-native-lake> bash tests/lake/run_test.sh tests/CASE` route from
-the repository root, with CASE fixed in each task. The selected executable is
+`LAKE="$NATIVE_LAKE" bash tests/lake/run_test.sh tests/CASE` route from
+the repository root, with NATIVE_LAKE bound by explicit preparation to the
+actual candidate/installed executable and CASE fixed in each task. The native
+runner executes the entire directory test.sh; no additional argument selects
+a subcase. The new FocusJoin/Body/Reuse/CLI/Installed directories each contain
+exactly the one native request and real returned-value/outcome assertions
+specified at their owner. Full buildObservations/rebuild/cacheTransfer and
+all other original matrices remain separate milestones, with no hidden
+producer/harness build or install in a working command. The selected executable is
 the actual built producer, not a scenario server. Existing native fixture
 cleanup remains owned by the fixture; do not manually remove build trees.
 
@@ -270,3 +282,23 @@ owner, original result/cancellation/cache behavior, complete acceptance and
 explicit separate implementers. It requests no hook, timeout, permission or
 review exception. The compiler and dependency tuple is an explicit release
 input, and substantive mathematics remains outside this feature.
+
+
+## Exact historical source and acceptance binding
+
+The complete [historical qualification](historical-qualification.md) fixes every
+N01–N13 row, native source owner/difference, original compiler/Mathlib manifest,
+prepared dependency version, supported OFF-to-ON build, full native suite and
+independent installed-consumer check for T009/T010. It is mandatory task
+acceptance, not a request that implementers discover which cases are relevant.
+The4.32 source has no failFast/canceled state or repeatedly.py, while its real
+cache download/hash/restore API still requires the specified offline controls.
+The4.36 source has the actual fail-fast, cacheTransfer and repeated-measurement
+owners; malformed configuration traces also have the explicitly different
+native outcomes fixed there. No historical source is silently upgraded or
+claimed compatible by one successful import.
+
+T011 separates the independent existing-owner tag-policy edit from CLI/library
+integration. T005 retains its complete accepted FR009 responsibility by
+consuming that exact policy; the joint T002–T005 producer still has no partial
+delivery. T006 qualifies the final source containing both before T007 releases.
