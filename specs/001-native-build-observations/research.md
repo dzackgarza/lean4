@@ -219,24 +219,42 @@ qualification uses the complete initial entry.
 | --- | --- |
 | [CLI startup][lake-cli-main] CliM.run/findInstall?, mkLoadConfig and [Env.compute][lake-config-env] | Observe actual installation discovery, root resolution and environment/configuration selection before dispatch or child spawn. Keep missing-install/root and invalid LAKE_PKG_URL_MAP errors distinct from child outcomes. This applies to workspace-free env too; a process interval does not supply these semantic observations. |
 | [Load.Package][load-package] resolveConfigFile/loadConfigFile and [Load.Workspace][load-workspace] loadWorkspaceRoot | Observe actual path/language selection, system configuration, package configuration and package construction. Preserve Lean/TOML precedence, missing-file and malformed-config errors, search-path behavior and selected options. |
-| [Load.Lean.Elab][load-elab] importConfigFile/importConfigFileCore/elabConfigFile | Distinguish real source hashing/cache decision, cached module import, fresh parsing/header import/elaboration and actual module write. A warm configuration still imports/evaluates declarations; it is not a zero-work build reuse event. |
+| [Load.Lean.Elab][load-elab] importConfigFile/importConfigFileCore/elabConfigFile | Distinguish real source hashing/cache decision, cached module import, fresh parsing/header import/elaboration and actual module write. Observe each existing blocking trace-lock acquisition and the separate configuration try-lock attempt at its actual call boundary, with the outcomes fixed below. A warm configuration still acquires its shared lock and imports/evaluates declarations; it is not a zero-work build reuse event. |
 | [Load.Lean.Elab][load-elab] importModulesUsingCache | Observe this invocation's actual header-environment cache hit or miss and real import work. The existing global environment cache remains unchanged and carries no run identity. Same-process reuse is distinct from reusing a configuration olean on disk. |
 | [Load.Lean][load-lean] loadLeanConfig and [Load.Lean.Eval][load-eval] LakefileConfig.loadFromEnv | Observe the existing public configuration evaluation boundary, including its native declaration/target/dependency/hook checks. Do not instrument every evaluator function or rerun a declaration to time it. |
 | [Load.Toml][load-toml] loadTomlConfig/loadLakeConfigCore/loadLakeConfig | Observe real file parsing/decoding and configured service selection. An absent system configuration selects the native default; it does not invent a read/parse span. |
 | [Load.Workspace][load-workspace] loadWorkspace/updateManifest and [Load.Resolve][lake-resolve] materializeDeps/updateAndMaterialize/addDepPackage' | Preserve the actual selected manifest/update/materialization route, dependency order and toolchain-restart behavior. Its real preparation/acquisition subprocesses keep T001's shared process observations, while in-process package work uses this same native ingress. |
 
-Retain the existing shared trace lock, exclusive configuration try-lock and
-their ordering. In particular, do not wait for the exclusive lock while holding
-the shared trace lock. Preserve the source's actual lock failure, the chosen
-trace options and reconfigure behavior. Fresh elaboration removes the old
-olean and writes/flushes the trace before elaborating; its later failure must
-not be reported as a successful artifact write or repaired by the observer.
-All starts/outcomes come from the existing actual body and finally/error paths.
-An interrupted import/elaboration can leave an unmatched start; no successful
-configuration or completed duration is inferred from a trace file's presence.
+Use the same native semantic observation owner around the actual acquisition
+calls in [importConfigFile][load-elab], without replacing its locks. The pinned
+[Handle API][lock-api] makes `lock` blocking and `tryLock` nonblocking. Observe
+the existing shared trace acquisition in `validateTrace`, the exclusive trace
+acquisition after successful `acquireTrace`, and the new-trace exclusive
+acquisition after `writeNew`. Capture a native monotonic start immediately
+before the actual call and its acquired/error outcome on return. The interval
+is acquisition, including any real wait, not the subsequent lock-hold time or
+an enclosing setup duration. Keep actual handle/file, shared/exclusive mode
+and native caller association in the existing context.
+
+Observe the existing configuration `tryLock` attempt separately, retaining
+its true/false/error result. False is the source's immediate refusal and
+existing error branch; do not turn it into a blocking wait or a successful
+acquisition. Preserve exactly the shared-unlock, exclusive-acquire and
+configuration-unlock order, the actual exception/cleanup paths and the
+reason for the nonblocking try-lock: waiting for that lock while holding a
+shared trace lock can deadlock. No observer takes an additional scheduling
+lock, changes the lock API or retries a refusal.
+
+An interrupted acquisition has its actual observed process terminal and no
+fabricated acquisition success or semantic end; a returned native error has
+that actual endpoint. Logger acknowledgment/receipt time is not an acquisition
+clock. Fresh elaboration still removes the old olean and writes/flushes the
+trace before elaborating. Its later failure is not successful artifact write.
+All observations come from existing body/return/error boundaries; a trace
+file's presence cannot supply a missing result or duration.
 
 T002 supplies this common context and its propagation. T003 observes actual
-load/evaluation/materialization bodies; T004 records the real configuration
+load/evaluation/materialization and lock-acquisition bodies; T004 records the real configuration
 and import-cache choices; T005 exposes the complete initial CLI/library route.
 The complete native-producer unit contains T002–T005. All its required
 initial-entry and component checks run from that complete candidate; no child
@@ -262,11 +280,26 @@ not assertions that this planning work ran them.
 | Cold, warm and changed Lean configuration | Cold loading creates the actual configuration olean/trace and records real elaboration/write; an unchanged warm load imports/evaluates without a new elaboration/write. Append a source comment to change the real hash, then require fresh elaboration; preserve the original native child/build result and artifacts. |
 | Forced reconfiguration and in-process header reuse | The existing `-R/--reconfigure` forces actual configuration elaboration. Load the same valid package twice in one real library process to exercise the existing header-environment cache; distinguish that hit from disk-olean reuse, and retain actual evaluation each time. |
 | Invalid source and native cache failure | Replace the valid source with a fixed syntactically invalid package, require the source's real error/failed entry, and compare olean/trace state with observation disabled. Do not turn a trace written before a failing elaboration into success. |
-| Interruption and concurrent configuration | Interrupt a deliberately entered long native configuration elaboration after its durable start; retain actual process outcome and unmatched work. Two real concurrent reconfigurations preserve the existing shared/exclusive try-lock behavior and error, rather than asserting both must succeed. No observer takes an additional scheduling lock. |
+| Interruption, actual lock contention and concurrent configuration | Retain the existing interrupted-elaboration control and add the exact native acquisition controls below. A contended shared/exclusive acquisition has its own measured wait interval; immediate try-lock refusal retains its actual result/error. Interrupted acquisition has no invented acquired endpoint. Native results, artifacts and lock ordering agree with observation absent/present. |
 | Root and local dependency | A real root requiring a committed local package records both packages' actual load/evaluation under the same run with distinct operation identities. Preserve actual materialization/update choices and dependency order. |
 | TOML and system configuration | Load a valid native TOML package, an invalid one and the actual absent/present system-config routes. Preserve parser/service-selection errors and defaults; only actual reads/parse/evaluation have spans. |
 | Workspace-free env and failed setup before spawn | Run the actual native TOML CTest registration after T002–T005 with no package configuration in its fixture directory. Its CLI startup, root/environment selection, actual Lean child and declared TOML cases have distinct observations. With LAKE_PKG_URL_MAP set to the literal `{`, retain the native invalid-JSON error before child spawn; require the actual failed setup outcome and no fabricated Lean/TOML-case execution. Preserve missing-install/root error paths and compare observer-off/on native outcomes. |
 | Complete entry parity | Real CLI build/env and library load/build expose the same setup semantics before build jobs; observer-off and observer-on native outputs/statuses/files match. Sink failure cannot satisfy history acceptance or silently fabricate earlier setup. |
+
+For the existing concurrent-configuration fixture, prepare a valid warm trace.
+A fixture handle holds its exclusive trace lock before the actual warm load
+enters the shared acquisition. Release that existing lock after the acquisition
+start is observed; require completion only after release and a distinct
+acquisition interval covering the wait, without a new elaboration or timing
+threshold. Also hold a shared trace lock while a forced reconfigure takes its
+configuration try-lock and enters the exclusive trace acquisition. A second
+reconfigure must retain the actual try-lock refusal/error; releasing the
+fixture handle then permits the first acquisition. The normal cold run records
+the new-trace acquisition. Interrupt a separate entered blocked acquisition:
+retain the real process signal, the unmatched semantic start and no fabricated
+acquired result. Use normal fixture coordination and the existing file locks;
+do not change production scheduling, introduce a new lock, or sleep to manufacture
+a duration. All controls compare native observer-off/on outcomes and artifacts.
 
 Retain the existing `tests/manifest`, `tests/postUpdate`,
 `tests/reservoirConfig` and `tests/translateConfig` native assertions.
@@ -287,16 +320,20 @@ that release's actual revision and documented invocation contract, without
 inventing a command name in this feature.
 
 The actual receiving QC design is committed at
-[5aacf4ee826cc2cceccc6a107bec31d72113f2d3][qc-design]. It selects the
+[b81cb37eed500ef226c32b9d03a4fdfe165bbfbc][qc-design]. It selects the
 supported strace6.8 process observer within the existing command owner and
 reader, with actual root/descendant relationships, observed command intervals,
 native exit/signal outcomes and checked completeness. Its comparison context
 retains the run/revision/toolchain/environment, selected native input, cwd and
 ordered argv needed by the real build, including actual per-child selected
 input fingerprints and preservation of the original initial-launch exceptions.
-Its corrected private-descriptor/diagnostic routing remains at QC. Preserve
-its stated observation-clock and endpoint meanings; later receipt time is not
-a measured process boundary. Native in-process body/action clocks remain at
+Its corrected private-descriptor/diagnostic routing remains at QC. The outer
+entry preserves the existing initial launch's default close_fds contract; no
+native pass_fds API is added there. Native descendants create and inherit their
+own pipes/jobserver descriptors after that observer starts, through their unchanged
+native launchers. Semantic hooks do not move those children into a new closing
+wrapper. Preserve the stated observation-clock and endpoint meanings; later
+receipt time is not a measured process boundary. Native in-process body/action clocks remain at
 their existing owners.
 
 The design preserves native compiler/cache identity and separates QC002's
@@ -372,11 +409,15 @@ values before persistent output. A root environment snapshot cannot replace a
 child's actual overridden inputs.
 
 T001's root preparation and direct non-Lake entry establish one complete QC011
-observation through the existing QC command owner. Under that active invocation,
-the CTest prefixes, native command helpers and later T005 `CLI.env` attachment
-inherit its released context and use QC002's command/native-semantic ingress.
-They do not start another descendant tracer, alter the native command, or claim
-a second process execution. A standalone supported entry establishes its one
+observation through the existing QC command owner. That observer supplies actual
+external processes throughout the native tree; [strace's fork-following
+contract][strace-follow] covers children created by traced processes. Under the
+active invocation, the CTest case entries and justified native semantic hooks
+inherit QC002's released context. They supply case/fixture, expected-outcome,
+reuse or in-process meaning absent from the process stream. Ordinary compiler,
+linker, shell and generated-program calls remain unchanged: their complete
+process records do not require an extra QC002 wrapper. No hook starts another
+descendant tracer or claims a second process execution. A standalone supported entry establishes its one
 observer only when there is no inherited active invocation; invalid or missing
 required context fails recording acceptance. Preserve native parent/child and
 semantic associations, all selected process observations and the existing
@@ -471,10 +512,12 @@ The selected initial profile is native Linux x86_64, Unix Makefiles, non-LLVM
 and USE_LAKE=OFF. The pinned root's cold leantar download/extraction and
 mimalloc FetchContent are in-process CMake work; a parent configure interval
 does not measure those constituents. Select the existing native packager/
-pre-populated-input routes below. Run each actual acquisition, integrity
-check, extraction, source checkout and dependency build through the released
-QC T002 command interface before configure. Its real argv/lifetime/outcome
-records are the required observations; no new downloader or runner is added.
+pre-populated-input routes below. Before configure, run this explicit native
+preparation through the existing outer QC002 entry with complete QC011 observation.
+Its ordinary acquisition, integrity-check, extraction, checkout and dependency-build
+commands remain actual observed constituents; do not wrap their descendants again.
+Keep their real argv/outcomes and native preparation/reuse decisions. No new
+downloader or runner is added.
 
 | Dependency and exact source | Supported preparation and native handoff |
 | --- | --- |
@@ -503,46 +546,45 @@ is invented. No dependency is downloaded or built while writing this plan.
 
 ### Native CTest and focused fixture entry
 
-The existing [CTest registrations][ctest-source] are arbitrary Bash/Python
-commands. Keep the optional empty-by-default QC000 T002 argv prefix, with
-[one inherited observer](#native-relevant-inputs-and-one-inherited-observer), at all
-five existing add_test COMMAND sites: pile, directory, header fixture, Lake
-Bash -c and lint.py. Preserve the original suffix argv, names, cwd, environment,
-labels, fixtures, dependencies, resources, skip and expected-failure properties.
-The multiline Lake shell body remains one argument. CTest still selects,
-schedules and classifies tests. [TEST_LAUNCHER][test-launcher] cannot cover
-these arbitrary commands.
+The existing [CTest registrations][ctest-source] remain the selection authority.
+At their five existing add_test COMMAND sites (pile, directory, header fixture,
+Lake Bash -c and lint.py), retain only the optional empty-by-default QC002
+semantic case-entry prefix needed to associate the selected native test/fixture
+with the existing run. Under an active QC011 observation this is semantic ingress,
+not another process tracer. A standalone supported entry establishes its one
+observer. Preserve suffix argv, test names, cwd, environment, labels, fixtures,
+dependencies, resources, skip and expected-failure properties. The multiline Lake
+shell body remains one argument. CTest still schedules and classifies tests;
+[TEST_LAUNCHER][test-launcher] does not cover these arbitrary commands.
 
-That prefix observes an enclosing process, not its constituent test work.
-The native test environment [prepends the actual stage bin][ctest-source] and
-[sources the selected script][test-env]. The shared descendant observer must
-already cover that actual process tree; native test/case hooks retain its
-semantic distinctions instead of inferring children from an enclosing span.
+The [native stage environment][test-env] and all external descendants keep their
+ordinary calls. QC011 supplies each real process identity, argv, cwd, selected
+inputs and exit/signal. No new command wrapper is needed merely because a call
+bypasses a test helper. Process observations alone do not establish a sourced
+fixture's completion, an expected-output assertion, a declared in-process case,
+a reuse decision or a measurement/repetition result.
 
 | Candidate | Actual coverage and decision |
 | --- | --- |
-| Only CTest/focused outer command prefixes | Retain them for real parent-process outcomes. They miss compiler, generated-program, interpreted-program, fixture and individual test-case invocations inside that process. |
-| Only process-local compiler/PATH views | Rejected for the selected build/test route: they can alter compiler/cache identity and miss generated binaries, sourced fixtures and declared cases. The complete shared descendant observer leaves native tool selection unchanged. |
-| Existing native command/fixture/reporting helpers plus their remaining direct calls | Selected. Consume the same released QC000 T002 command interface for external commands and its admitted native-event ingress at in-process operations. No second runner, recorder, scheduler or universal function tracer is added. |
+| Only CTest/focused outer command prefixes, without complete descendant observation | Insufficient for the actual nested process constituents and native semantic cases. |
+| Per-command QC002 rewrites on top of complete QC011 observation | Rejected where they merely repeat already observed external execution. Direct plugin compiler/linker calls demonstrate that bypassing a helper does not lose QC011 coverage. Preserve those commands unchanged. |
+| Compiler/PATH views | Rejected for the selected route: they can change compiler/cache identity and still do not supply in-process fixture or case meaning. |
+| Complete QC011 process tree plus the existing native semantic owners | Selected. Keep one outer observer; add QC002 native-event hooks only for the specific semantic associations/outcomes below that the process stream does not supply. No second runner, recorder, scheduler or universal function tracer is added. |
 
-T001 owns the concrete non-Lake attachments and their independent
-qualification. The complete T002–T005 native-producer unit owns the Lake
-companions and initial semantic setup coverage. Its real component checks
-run only once the complete candidate is available. The full selected suite
-and every Lake/package/build path are executed by T006 after that producer,
-as fixed in the complete inventory below. Their executable/API spelling and compatible revision
-come from the released QC000 T002/T011 tuple. Native adapters consume that ingress;
-they define no second event vocabulary or recorder. This plan does not invent
-a client command or claim the old exit-only hook timer already supplies it.
+T001 owns the non-Lake case/fixture/measurement integration and its independent
+qualification. The complete T002–T005 native unit owns Lake's initial setup,
+Job/action/cache/lock and declared-case semantics. T006 executes the full selected
+suite and every admitted native path after that producer. Use the released
+QC002/011 interface and spelling; no new local event vocabulary is introduced.
 
-| Existing execution owner | Complete attachment and native behavior retained |
+| Existing native owner | Required fact absent from process observation; preserved behavior |
 | --- | --- |
-| [util.sh][test-util] run_only and capture_only | Observe the actual executable call inside the existing helper. Retain EXIT/CAPTURED, argv, stdin, cwd, temporary-file ownership, redirection, set-x output and subsequent native status/output checks. All wrappers delegating to these primitives inherit that observation; do not count each wrapper as another execution. Recorder diagnostics/events cannot enter produced.out or its expected-output comparison. |
-| util.sh source_init, run_before and run_after; Lake common.sh copy_to_work/init_git | Observe each actual setup/teardown occurrence with inherited context, and its executed external setup commands through the same released interface. Preserve source_init in the current shell, its variable changes, cwd effects, conditional absence, errexit and existing EXIT cleanup. Do not put a sourced fixture in a subprocess or add an if/OR wrapper which changes its error semantics. Abrupt exit retains its durable unmatched start and actual enclosing process outcome; do not fabricate normal completion. |
-| [compile/run_test.sh][compile-test] and [compile/run_bench.sh][compile-bench] | Attach the same command interface to their direct Lean-to-C and leanc compile/link calls. The generated binary and interpreted Lean calls use capture_only. Preserve DO_COMPILE/DO_INTERPRET selections, original flags, before/after ordering, output normalization and TEST_EXIT. A disabled phase has no execution interval. |
-| [build_lean_header_snapshots.sh][header-builder] | Observe both actual Lean stdin/header-save commands and the fixture's real reuse decision. If either snapshot is missing or older than Lean, the existing script executes both commands; if both are current it executes neither. Preserve pipes, stdin bytes, flags, artifacts and set-e/pipefail behavior. |
-| [Lake common.sh][lake-test-common] primitive launches | Attach at test_cmd, test_run, program_out, lake_out, test_status_json, test_out_diff, test_err_diff, test_no_stderr, test_cmd_eq and test_eq. These are distinct existing launch owners; instrumenting only test_cmd/test_run is insufficient. Preserve their echo/capture/redirect behavior and raw status before the existing expected-status/output verdict. |
-| [Lake CLI.env][lake-cli-main] and [TOML Test.lean][toml-body] | At CLI.env's existing IO.Process.spawn/wait, the published QC002 semantic ingress inherits the active QC011 observation and associates the actual non-build Lean child without restarting the tracer, parsing/reinterpreting its command or adding a Job dependency. Keep native env selection, args, wait/exit and observation-off behavior. At the existing testInvalid/testValid calls in the two main folds, use the same QC native-event ingress for each actual declared test path and native TestOutcome before display filtering. Preserve discovery/order, parser/checker code, result list, summary and exit. No event is inferred from a summary count and no internal parser/checker function becomes a new test. |
+| [util.sh][test-util] check_exit_is_success/check_exit_is_fail/check_exit_is and check_out_contains/check_out_matches/check_out_file | Record the actual expected-status/output verdict and its native case association at these existing result owners. QC011 already supplies the unchanged child call/raw outcome; run_only/capture_only need no added process wrapper. Preserve EXIT/CAPTURED, stdin, cwd, temporary files, capture/redirection, set-x output and checks. A delegating helper is not another execution, and recorder output stays outside produced.out. |
+| util.sh source_init/run_before/run_after; Lake common.sh copy_to_work/init_git | Observe the real fixture/setup/teardown occurrence and its semantic completion. QC011 already observes its external children. Keep sourced work in its current shell, with original variable/cwd effects, conditional absence, errexit and EXIT cleanup. Do not use a subprocess or if/OR rewrite that changes source semantics. Abrupt exit has its actual process terminal and no invented fixture completion. |
+| [compile/run_test.sh][compile-test] and [compile/run_bench.sh][compile-bench] | QC011 supplies the original direct Lean-to-C, leanc, generated-binary and interpreted-Lean execution records without rewriting these calls. Native case/fixture hooks retain compile/interpret selection and expected result, original flags, before/after order, output normalization and TEST_EXIT. Disabled phases have no execution record. |
+| [build_lean_header_snapshots.sh][header-builder] | Its native hook records the real stale/current reuse decision and fixture result, which process absence alone cannot distinguish. QC011 supplies the two unchanged Lean stdin/header-save calls when selected. Preserve their pipes, stdin, flags, artifacts and set-e/pipefail behavior; current snapshots run neither. |
+| [Lake common.sh][lake-test-common] actual expected-result owners | Use the existing test_exp, test_cmd_fails/test_fails, test_status/test_status_out/test_status_json, text/pattern/error/diff and test_cmd_eq/test_eq assertion/report boundaries for their actual native expected-result meaning. test_cmd/test_run/program_out/lake_out and their child launches remain unchanged: QC011 already supplies those process records. Do not add timing just because a call passes through a helper. Preserve echo/capture/redirection, actual comparison and expected-status verdict without counting wrappers as more executions. |
+| [Lake CLI.env][lake-cli-main] and [TOML Test.lean][toml-body] | T005's initial context observes actual env setup; QC011 observes the unchanged non-build child spawn/exit. Do not wrap spawn/wait solely for process coverage or add a Job dependency. TOML's testInvalid/testValid folds require native semantic hooks for each declared path and actual TestOutcome before filtering. Preserve discovery/order, parsing/checking, result list, summary and exit; a summary count is not the individual case result. |
 
 For direct non-Lake focused work, invoke the existing generated
 with_stage1_test_env.sh entry through the released QC command/native-event
@@ -680,49 +722,43 @@ branch, release-tool presence checks, fixture dependencies and skip77. No
 new selection or source-wide instrumentation policy replaces that authority.
 
 The source investigation retains the complete fixed shell/Python driver and
-fixture closure plus the declared Lean case drivers. The following table binds
-each selected family to its real constituent owner. A caller using an existing
-observed primitive needs no second wrapper. A direct call bypassing that
-primitive must consume the same released QC command interface at that call,
-preserving its original argv, pipeline, redirection, environment, cwd and
-native status/exception. Shell expansion and expected-output checks remain in
-their original order. This is a finite native-driver integration; no arbitrary
-runtime function becomes a required timing span.
+fixture closure plus the declared Lean case drivers. The following table is a
+coverage inventory, not a mandate to edit every external call. QC011 observes
+ordinary descendants even when they bypass a helper, preserving argv, pipelines,
+redirection, environment, cwd and native statuses/exceptions. Native hooks supply
+only the actual semantic case, fixture, assertion, reuse, measurement or in-process
+operation not available from that stream. Shell expansion and expected checks
+remain in their original order. No arbitrary internal function becomes a span.
 
 | Native selection family and source owner | Actual constituent coverage |
 | --- | --- |
 | [Compile/compile_bench][compile-test] and [their actual async benchmark][async-bench] | Both real compiler calls, generated execution, interpretation and init/before/after paths. Preserve symlinks and every DO_COMPILE/DO_INTERPRET variant; async/compile_bench has its own benchmark body and must not be treated as the ordinary compile script. |
 | [Elaboration][elab-driver], [deprecated/elab][deprecated-driver], [elab_bench][elab-bench-driver] and [elab_fail][elab-fail-driver] | Existing run_test/run_bench files delegate to util.sh capture/measure and fixture owners. Preserve the deprecated linter/header settings, expected-failure decision, normalizations and conditional header path. |
-| [misc][misc-driver] and [misc_bench][misc-bench-driver] sourced scripts | Existing run/capture helpers cover their delegated calls. Direct thread_stack_size_env compiler/query/generated-program calls, actual import/checker benchmark commands and cold evict.py preparation require the same interface at those owners. Preserve ulimit/subshell/environment behavior and the native measured child; the existing script/benchReelabRss.lean owns its real worker, repeated elaboration/diagnostic invocations and native results. |
-| [All misc_dir children][misc-dir-tree] | plugin's direct Lean-to-C and leanc calls, rc_sticky's direct leanc call, and server_project's direct lake build precede their existing capture/native checks. Their actual original status is observed before a test expects success or failure. |
-| [All admitted pkg children][pkg-tree] | Their direct lake build/update/lean/exe calls, selected generated binaries, compiler/setup calls, cleanup/Git fixture work and pipelines consume the same interface. This includes rebuild's every current-build/no-build pair, user_plugin's independent plugin/initializer commands, frontend's actual repeated compiler entry, path with spaces, checker/export loops and the optional native release-checker/Beam branches when present. Preserve all current exclusions and absence behavior; do not install optional tools to change selection. |
-| [Lake examples/tests][lake-tree] and selected extra branch | common.sh's complete primitive launch table remains binding. Examples such as deps/ffi/hello/precompile/scripts invoke $LAKE and generated binaries directly; their original test.sh/clean.sh/setup.sh owners need the same attachment. The selected cache/server/samply Python helpers retain their own actual subprocess/service boundaries, raw results and cleanup. No common.sh callback is assumed to observe a caller which bypasses it. |
+| [misc][misc-driver] and [misc_bench][misc-bench-driver] sourced scripts | QC011 observes delegated and direct thread_stack_size_env compiler/query/generated-program calls, import/checker commands and evict.py preparation unchanged. Native fixture/case/measurement hooks supply the selected scenario and actual result; preserve ulimit/subshell/environment behavior. script/benchReelabRss.lean retains its real worker and repeated elaboration/diagnostic semantics. |
+| [All misc_dir children][misc-dir-tree] | QC011 directly observes plugin's two original compiler/linker calls, rc_sticky's leanc and server_project's lake build; none needs a command wrapper for that coverage. Preserve the native case association and later capture/expected-result checks, distinguishing raw process status from the semantic test verdict. |
+| [All admitted pkg children][pkg-tree] | The active QC011 observer covers their unchanged direct lake/build/update/lean/exe calls, binaries, compilers, Git/cleanup and pipelines. Native fixture/case hooks retain rebuild's current/no-build assertions, user_plugin's selected case, frontend's repetitions, path-space and checker/export outcomes. Optional release-checker/Beam branches retain their original selection and absence behavior; do not install tools to change selection. |
+| [Lake examples/tests][lake-tree] and selected extra branch | common.sh's actual case/assertion semantics remain binding. QC011 covers direct $LAKE/binary calls in deps/ffi/hello/precompile/scripts and the selected Python cache/server/samply children without rewriting them. Native hooks retain only the corresponding fixture/case/service or reuse outcomes absent from process records. Preserve raw results and cleanup. |
 | [Markdown conformance][markdown-runner] | At runner.lean's actual selected entry loop, observe each example's render and independent actual==expectedHtml comparison before summary accumulation/verbose filtering. Keep example number, section, source order, selection and native pass/fail/exit. An exception or interrupted case has no fabricated comparison result. The optional batch rendering route records its entered document operations and native parse/render outcome without inventing expected-output tests. |
 | [docparse][docparse-driver] | Its run_test.lean main calls the selected parser test for the actual input file; coverage, formatRoundTrip, nodeInfo and blankParagraphs are explicit per-file case loops. Observe those existing case invocations and their native outcomes, preserving the source-info/format decisions and final summary/exit. Do not instrument every internal parser node. |
-| [server/server_interactive and project server][server-runner] | Existing capture handles the real test process. Lean.Server.Test.Runner's actual Ipc.runWith child, recognized processDirective/request operations and reset/diagnostic cases use the same published command/native ingress. Preserve protocol bytes, request numbers, ordering, native diagnostics and shutdown; a process interval does not stand in for a declared request/case result. No independent server or test driver is added. |
-| [build][build-benchmark]/[size][size-benchmark]/[vcgen][vcgen-driver]/[inundation][inundation-driver] benchmark directories | Preserve their actual native Make/Lake/configure/clean/install/query/exe commands and child-free measurement attachment. lean_wrapper.py and measure_sizes.py own their direct compiler/query/nm calls; the VCGen lib/Driver.lean owns each declared goal/size invocation and its existing native phase metrics; inundation owns each configured clean/no-op/configuration/environment scenario. Record those actual boundaries while leaving metrics, selected single-threading and native command argv intact. |
+| [server/server_interactive and project server][server-runner] | QC011 covers the real test and Ipc.runWith child processes with unchanged launches. Native hooks observe recognized processDirective/request operations and reset/diagnostic case outcomes absent from the process stream. Preserve protocol bytes, request numbers, ordering, diagnostics and shutdown; no independent server/test driver is added. |
+| [build][build-benchmark]/[size][size-benchmark]/[vcgen][vcgen-driver]/[inundation][inundation-driver] benchmark directories | QC011 observes the unchanged Make/Lake/configure/clean/install/query/exe, compiler and nm descendants. Native measurement hooks retain actual scopes and trimming; VCGen's lib/Driver.lean supplies its declared goal/size results and phase metrics, while inundation supplies its configured clean/no-op/configuration/environment scenario. No per-command rewrite is required. Preserve selected single-threading, metrics and argv. |
 | [Compiler example][compiler-example] and [verif][verif-driver] | The compiler example's leanmake and generated executable are both real operations. verif retains its original CI/LEAN_TEST_VERIF skip77 rule; when selected its lake build --wfail uses the complete native producer. |
 | [lint.py][lint-source] and ordinary fixture/report work | Keep the existing tracked-file query and each declared rule/file check with its actual fatal/nonfatal outcome and final ERROR aggregation. Existing combine/report/size work consumes the same ingress at its native invocation boundaries, without turning every file helper into a new test or changing the measurement values. |
 
-The public non-build [CLI launch owners][lake-cli-main], including the already
-identified env path and [ordinary external-command helpers][lake-util-proc], preserve the original command and
-native result while consuming the published optional QC command interface.
-This closes direct examples/pkg callers as well as helper-based calls; it
-does not rely on a test PATH which the stage environment overrides. The fixed
-source also identifies [CLI.Actions env/evalLeanFile][lake-cli-actions],
-[Serve's actual server child][lake-cli-serve], [Check's existing sandbox process
-owners][lake-cli-check] and [Samply's original recorder/server/tools][lake-cli-samply].
-When their native test branch runs, the same admitted ingress observes those
-real launches and native outcomes; it does not replace the profiler or weaken
-the sandbox's original mounts, environment, permissions or network policy.
-The [cache transfer owner][lake-cache-config] retains per-transfer native
-attempts separately from its curl process outcome. The [toolchain restart
-owner][lake-resolve] retains its original explicit selection/exit behavior;
-the ordinary excluded toolchain/online tests stay excluded. No diagnostic
-credential or private environment value is copied into history. Actual
-Every Lake invocation requires the complete T002–T005 initial context/setup
-and identity/action/cache producer before it runs, including routes without
-build jobs. The same invocation must not be counted once per delegating wrapper.
+The public non-build [CLI launch owners][lake-cli-main] and [ordinary external
+helpers][lake-util-proc] retain their original process calls and native results.
+QC011 supplies external execution coverage for the env path, [CLI.Actions
+env/evalLeanFile][lake-cli-actions], [Serve's child][lake-cli-serve], [Check's
+sandbox processes][lake-cli-check] and [Samply's tools][lake-cli-samply] when
+their native branches run. This works for direct callers as well as delegated
+helpers without a per-call QC002 rewrite or changed PATH. T005's initial native
+entry supplies setup meaning; the [cache owner][lake-cache-config] supplies
+semantic transfer/reuse outcomes distinct from curl's status, and the [toolchain
+restart owner][lake-resolve] preserves its explicit selection/exit behavior.
+Keep original profiler and sandbox policy, exclusions and native outcomes.
+Do not persist credentials or private environment values. Every Lake invocation
+still requires the complete T002–T005 initial context/setup and Job/action/cache/
+lock producer before it runs. One invocation is not counted once per wrapper.
 
 ### First invocation order and complete suite acceptance
 
@@ -796,9 +832,10 @@ start to the shared sink before native continuation or supplies in-process
 declared case results. Keep this existing visualizer and its actual meanings;
 do not relabel reconstructed ends as completed lifetimes or build a replacement.
 
-The minimal additional producer remains the bounded native Job/action/monitor
-interface and the actual test/command/case attachments into the existing QC
-sink. No lakeprof fork, new profiler, graph-analysis engine, trace viewer,
+The minimal additional producer remains the bounded native Job/action/monitor,
+configuration/lock and actual semantic test/fixture/case/result attachments
+into the existing QC sink. QC011 already supplies external process coverage;
+per-command rewrites add no missing fact and are not required. No lakeprof fork, new profiler, graph-analysis engine, trace viewer,
 record store or scheduling layer is selected. Native complete events supply
 facts those current consumers cannot reconstruct. Existing analysis is retained
 at its actual coverage; optional further analysis is not a new core prerequisite.
@@ -1230,7 +1267,7 @@ source repair. Those remain with their actual owner tasks.
 [ccache-current-wrappers]: https://ccache.dev/manual/latest.html#_using_ccache_with_other_compiler_wrappers
 [lake-tests-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/lakefile.toml
 
-[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/5aacf4ee826cc2cceccc6a107bec31d72113f2d3/specs/000-feedback-loop/research.md
+[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/b81cb37eed500ef226c32b9d03a4fdfe165bbfbc/specs/000-feedback-loop/research.md
 
 [lake-config-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
 
@@ -1268,3 +1305,6 @@ source repair. Those remain with their actual owner tasks.
 [lean-mk]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lean.mk.in
 
 [context-make]: https://www.gnu.org/software/make/manual/make.pdf
+
+[lock-api]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/Init/System/IO.lean#L798-L816
+[strace-follow]: https://github.com/strace/strace/blob/v6.8/doc/strace.1.in#L410-L432

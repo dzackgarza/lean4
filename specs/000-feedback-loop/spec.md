@@ -30,8 +30,12 @@ records the fixed existing timing authority and source evidence.
   existing native owners described in
   [feature001 research](../001-native-build-observations/research.md).
   Preserve compiler-ID and try-compile attempts/results, archive/link work,
-  jobserver semantics and actual signals/exits. Do not call an outer elapsed
-  timer complete constituent coverage. Preserve native benchmark argv,
+  jobserver semantics and actual signals/exits. Complete QC011 observation owns
+  external process constituents, including direct calls that bypass a test helper.
+  Native hooks supply missing fixture/case/assertion/reuse/measurement and
+  in-process meanings, including actual configuration-lock acquisition/wait.
+  Do not add command wrappers merely to duplicate those process records, and do
+  not call an outer elapsed timer complete constituent coverage. Preserve native benchmark argv,
   counter/resource scopes, repetitions, trimming and metric meaning; lifecycle
   records remain distinct. The complete shared observer records actual perf
   descendants, distinguishing failed-before-target from real target execution,
