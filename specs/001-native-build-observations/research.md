@@ -287,14 +287,17 @@ that release's actual revision and documented invocation contract, without
 inventing a command name in this feature.
 
 The actual receiving QC design is committed at
-[d25a8d30c4909f9ee88c1a34d8183eee85e47683][qc-design]. It selects the
+[5aacf4ee826cc2cceccc6a107bec31d72113f2d3][qc-design]. It selects the
 supported strace6.8 process observer within the existing command owner and
 reader, with actual root/descendant relationships, observed command intervals,
 native exit/signal outcomes and checked completeness. Its comparison context
 retains the run/revision/toolchain/environment, selected native input, cwd and
-ordered argv needed by the real build. Preserve its stated observation-clock
-and endpoint meanings; later receipt time is not a measured process boundary.
-Native in-process body/action clocks remain at their existing owners.
+ordered argv needed by the real build, including actual per-child selected
+input fingerprints and preservation of the original initial-launch exceptions.
+Its corrected private-descriptor/diagnostic routing remains at QC. Preserve
+its stated observation-clock and endpoint meanings; later receipt time is not
+a measured process boundary. Native in-process body/action clocks remain at
+their existing owners.
 
 The design preserves native compiler/cache identity and separates QC002's
 acknowledged owned invocation from QC011's asynchronous descendant observations.
@@ -309,8 +312,10 @@ generators. Its [release preset][presets] selects Unix Makefiles, and the
 [upstream build guide][build-guide] uses `cmake --preset release` followed by
 `make -C build/release`. Select that ordinary route with `USE_LAKE=OFF` and
 the preset's existing `LLVM=OFF` default for the first producer. A Ninja log
-is not a supported bootstrap source for this pin. The inspected rack already
-had CMake 4.4.5; this planning change installs or builds nothing.
+is not a supported bootstrap source for this pin. The earlier optional-diagnostic
+investigation used CMake4.4.5; current QC preparation evidence identifies CMake3.28.3.
+The implementation pins its actual compatible tuple. This planning change installs
+or builds nothing.
 
 ### Comparison and authoritative lifecycle source
 
@@ -329,13 +334,89 @@ root/descendant identity, command attribution, loss and sink-failure qualificati
 Required root/semantic starts are durably accepted before the corresponding owned
 invocation; actual successful exec/start and terminal observations retain their
 native meaning. An invocation attempt is not proof that its target executed.
-Retain failed-before-exec, actual target nonzero exit, signal and unmatched interrupted
-states separately, including observer failure after a native command completed.
-No later record repairs an unobserved first run or turns incomplete history into success.
-QC011's descendant process observations are asynchronous: it does not claim a durable
-acknowledgment before each child continues. Missing/dropped/truncated events,
-interruption or sink failure prohibit complete-history acceptance, while native
-execution/results remain unchanged. No new handshake is added at this owner.
+Keep native execution outcome, semantic completion and recording completeness
+separate. A delivered native exit or signal closes its actual observed process
+lifetime, including a failed or interrupted computation. A semantic action killed
+before returning has no fabricated JobResult; only its genuinely absent endpoint
+remains unmatched. A fully recorded negative control may pass history completeness
+while retaining its native failure. Observer loss, missing required endpoints or
+failed delivery cannot pass that acceptance, even when native work succeeded.
+No later record repairs an unobserved first run. QC011 descendants are asynchronous:
+there is no durable acknowledgment before each child continues and no new handshake.
+
+### Native relevant inputs and one inherited observer
+
+T001 owns the native preparation's relevant-input selection before the first
+configure/build/test invocation; QC owns observing the actual child values and
+normalizing them through its existing reader. Use the published QC002/011
+selection/context interface, with no new local observer, environment dump or
+record schema. Bind source, generated configuration and fixture inputs as well
+as child argv/cwd. The concrete source-derived selection is:
+
+| Native source owner | Relevant inputs supplied to the existing context |
+| --- | --- |
+| [CMake C compiler selection][context-cmake-c], [C++ selection][context-cmake-cxx], [C flags and launchers][context-cmake-cflags], [C++ flags and launchers][context-cmake-cxxflags], [link flags][context-cmake-linkflags] | `CC`, `CXX`, `CFLAGS`, `CXXFLAGS`, `LDFLAGS`, `CMAKE_C_COMPILER_LAUNCHER`, `CMAKE_CXX_COMPILER_LAUNCHER`, `CMAKE_C_LINKER_LAUNCHER`, `CMAKE_CXX_LINKER_LAUNCHER` and actual `PATH` selection. Keep the real compiler/ccache configuration and generated CMake cache/rules as prepared inputs; a cache variable or Make argument is not relabeled as an environment value. |
+| [stdlib.make.in][stdlib-make] and [lean.mk.in][lean-mk], with [native leanc][context-leanc] | Actual exported `LEAN_PATH`, `LEAN_CC`, `LEAN_ABORT_ON_PANIC` and the ON route's `LEAN_GITHASH`, plus [GNU Make's][context-make] actual `MAKEFLAGS`, `GNUMAKEFLAGS` and `MAKELEVEL` context. Record `LEAN_BASH`, `EXTRA_LEANMAKE_OPTS`, selected compiler/archive flags and ccache settings from their actual configuration/argv owners; select an environment name only when that prepared tool or rule actually reads it. Preserve native jobserver descriptors. |
+| [CTest TEST_VARS][ctest-source], [with_env][context-with-env] and [native test helpers][test-util] | The actual names assigned by `LEAN_TEST_VARS` and generated `TEST_VARS`, including `LEAN_CC`, `STAGE`, `SRC_DIR`, `TEST_DIR`, `BUILD_DIR`, `SCRIPT_DIR`, `PATH`, `LEANC_OPTS`, `CXX`, conditional `LEAN_HEADER_SNAPSHOT_LEAN`/`LEAN_HEADER_SNAPSHOT_INIT` and `TEST_BENCH`. Selected native helper inputs include `TEST_STACK_SIZE`, `TEST_REPEAT`/`TEST_REPEAT_DROP_HIGHEST`/`TEST_REPEAT_DROP_LOWEST`, `LEAN_HEADER_SNAPSHOTS` and `TEST_CTEST`. Sourced fixture contents, local arrays and compile/interpret selection files remain native semantic inputs; they are not invented child environment entries. |
+| [Lake Env.compute/vars][context-lake-env], [InstallPath][context-install] and [existing env tests][context-env-test] | Actual `LAKE`/`LAKE_HOME`/`LAKE_OVERRIDE_LEAN`, `LEAN`/`LEAN_SYSROOT`/`LEAN_CC`/`LEAN_AR`, `AR`/`CC` fallbacks, `LEAN_PATH`/`LEAN_SRC_PATH`/`LEAN_GITHASH`, `PATH` and Linux `LD_LIBRARY_PATH`; `ELAN`/`ELAN_HOME`/`ELAN_TOOLCHAIN`, `HOME`/`XDG_CACHE_HOME`, `LAKE_CONFIG`/`LAKE_PKG_URL_MAP` and the selected cache-policy/location inputs `LAKE_NO_CACHE`/`LAKE_ARTIFACT_CACHE`/`LAKE_RESTORE_ARTIFACTS`/`LAKE_CACHE_DIR`/`LAKE_CACHE_SERVICE`. Record selected endpoint/configuration identity through the same input context without persisting credentials. |
+
+The cited CMake3.28.3 modules are the current QC preparation tuple's source;
+the earlier CMake4.4.5 investigation concerned optional diagnostics. T001 pins
+and qualifies the actual compatible tools and their source-defined selected
+configuration before use. Include relevant names explicitly declared by the
+selected compiler/ccache configuration or an actual test fixture in that same
+selection. This is preparation for the concrete workload, not a promise to infer
+arbitrary environment dependence. QC records each selected name's presence and
+actual child-value fingerprint, distinguishing unset and empty; it removes raw
+values before persistent output. A root environment snapshot cannot replace a
+child's actual overridden inputs.
+
+T001's root preparation and direct non-Lake entry establish one complete QC011
+observation through the existing QC command owner. Under that active invocation,
+the CTest prefixes, native command helpers and later T005 `CLI.env` attachment
+inherit its released context and use QC002's command/native-semantic ingress.
+They do not start another descendant tracer, alter the native command, or claim
+a second process execution. A standalone supported entry establishes its one
+observer only when there is no inherited active invocation; invalid or missing
+required context fails recording acceptance. Preserve native parent/child and
+semantic associations, all selected process observations and the existing
+scheduler. A recursive strace invocation is not this integration. No new public
+flag, context-variable spelling or activation protocol is invented here; use the
+actual producer's released interface. T005 extends the same input/context route
+to Lake setup, workspace/library calls and the existing child spawn/wait.
+
+Fixed receiving controls belong to the existing native test owners:
+
+- T001's existing generated leanc route runs equal argv/cwd with two independently
+  selected, prepared `LEAN_CC` values. Compare the actual selected compiler
+  child, status and output with observation absent/present, and require the
+  corresponding distinct selected-input records. Separately vary a real CMake
+  flag/input and verify its generated command/configuration association.
+- After the complete T002–T005 producer, the existing `tests/lake/tests/env/test.sh`
+  source's `LEAN_CC=foo ... printenv LEAN_CC` control remains. Add two native child
+  invocations with `LEAN_CC=qc-native-A` and `LEAN_CC=qc-native-B`, equal argv/cwd
+  and their independently fixed printed values `qc-native-A` and `qc-native-B`. Both inherited records must associate the right child
+  value; the absent/empty distinction remains explicit. This does not execute a
+  nonexistent compiler or permit the unchanged native environment fixture to be
+  omitted.
+- Qualify the actual root-to-CTest-to-helper-to-child route and the later
+  prepared-LAKE/TOML route with one observer and all native semantic events.
+  Direct and inherited entry paths preserve the same native argv, cwd, output,
+  fixture selection and results. No nested ptrace admission failure or duplicate
+  process record can count as complete observation.
+- At the real root QC launch boundary, compare an absent executable and a
+  nonexecutable fixture with observation absent/present: preserve the original
+  launch exception class, errno and filename, with no invented target execution.
+  A real target exit1 remains exit1. At an existing native shell or Lean spawn
+  boundary, preserve its own error/exit semantics instead of translating them
+  into a fabricated QC or Job result. Tracer/setup diagnostics remain separate
+  from native captured output.
+- Interrupt an entered native compiler with a functioning observer. Preserve its
+  actual observed signal terminal and matched process interval even if a native
+  semantic body has no returned result. In a distinct observer-loss/delivery
+  control retain every delivered observation, leave only genuinely missing
+  endpoints unmatched and fail complete-history acceptance. Neither case invents
+  a JobResult or a descendant acknowledgment barrier.
 
 ### Exact attachment points on the unchanged build route
 
@@ -423,7 +504,8 @@ is invented. No dependency is downloaded or built while writing this plan.
 ### Native CTest and focused fixture entry
 
 The existing [CTest registrations][ctest-source] are arbitrary Bash/Python
-commands. Keep the optional empty-by-default QC000 T002 argv prefix at all
+commands. Keep the optional empty-by-default QC000 T002 argv prefix, with
+[one inherited observer](#native-relevant-inputs-and-one-inherited-observer), at all
 five existing add_test COMMAND sites: pile, directory, header fixture, Lake
 Bash -c and lint.py. Preserve the original suffix argv, names, cwd, environment,
 labels, fixtures, dependencies, resources, skip and expected-failure properties.
@@ -460,7 +542,7 @@ a client command or claim the old exit-only hook timer already supplies it.
 | [compile/run_test.sh][compile-test] and [compile/run_bench.sh][compile-bench] | Attach the same command interface to their direct Lean-to-C and leanc compile/link calls. The generated binary and interpreted Lean calls use capture_only. Preserve DO_COMPILE/DO_INTERPRET selections, original flags, before/after ordering, output normalization and TEST_EXIT. A disabled phase has no execution interval. |
 | [build_lean_header_snapshots.sh][header-builder] | Observe both actual Lean stdin/header-save commands and the fixture's real reuse decision. If either snapshot is missing or older than Lean, the existing script executes both commands; if both are current it executes neither. Preserve pipes, stdin bytes, flags, artifacts and set-e/pipefail behavior. |
 | [Lake common.sh][lake-test-common] primitive launches | Attach at test_cmd, test_run, program_out, lake_out, test_status_json, test_out_diff, test_err_diff, test_no_stderr, test_cmd_eq and test_eq. These are distinct existing launch owners; instrumenting only test_cmd/test_run is insufficient. Preserve their echo/capture/redirect behavior and raw status before the existing expected-status/output verdict. |
-| [Lake CLI.env][lake-cli-main] and [TOML Test.lean][toml-body] | At CLI.env's existing IO.Process.spawn/wait, the optional published QC command prefix observes the actual non-build Lean child without parsing/reinterpreting its command or adding a Job dependency. Keep native env selection, args, wait/exit and observation-off behavior. At the existing testInvalid/testValid calls in the two main folds, use the same QC native-event ingress for each actual declared test path and native TestOutcome before display filtering. Preserve discovery/order, parser/checker code, result list, summary and exit. No event is inferred from a summary count and no internal parser/checker function becomes a new test. |
+| [Lake CLI.env][lake-cli-main] and [TOML Test.lean][toml-body] | At CLI.env's existing IO.Process.spawn/wait, the published QC002 semantic ingress inherits the active QC011 observation and associates the actual non-build Lean child without restarting the tracer, parsing/reinterpreting its command or adding a Job dependency. Keep native env selection, args, wait/exit and observation-off behavior. At the existing testInvalid/testValid calls in the two main folds, use the same QC native-event ingress for each actual declared test path and native TestOutcome before display filtering. Preserve discovery/order, parser/checker code, result list, summary and exit. No event is inferred from a summary count and no internal parser/checker function becomes a new test. |
 
 For direct non-Lake focused work, invoke the existing generated
 with_stage1_test_env.sh entry through the released QC command/native-event
@@ -550,8 +632,9 @@ The selected independent N11 controls also require:
   its native compilation, size measurement and fixture sequence.
 - With header snapshots enabled, missing/outdated input executes both original
   header commands; two current snapshots execute neither. Failure of the first
-  command does not invent the second, and failure/interruption of either
-  preserves actual produced files, native result and incomplete observations.
+  command does not invent the second. Failure/interruption preserves actual
+  produced files and every observed terminal; only genuinely missing required
+  observations cause an incomplete-recording disposition.
 - T001's direct non-Lake with_stage1 focused execution produces the same
   native outputs/statuses with observation disabled/enabled. After the complete
   T002–T005 unit, T006 qualifies both the native TOML CTest registration and
@@ -565,7 +648,8 @@ The selected independent N11 controls also require:
   passes and exits0; a nonempty expected table gives the native fail outcome
   and exit1,
   malformed/missing expected JSON gives the native error outcome. Preserve
-  the actual program summary/exit and interrupted-case incompleteness.
+  the actual program summary/exit, observed process terminal and any genuinely
+  unfinished semantic case; never infer a missing terminal solely from nonzero exit.
 - With TEST_REPEAT=3 and one highest/lowest sample dropped, all three real
   invocations are recorded while the native trimmed metric remains native.
   Also preserve duplicate-metric aggregation, pre-existing .repeatedly_tmp
@@ -1146,7 +1230,7 @@ source repair. Those remain with their actual owner tasks.
 [ccache-current-wrappers]: https://ccache.dev/manual/latest.html#_using_ccache_with_other_compiler_wrappers
 [lake-tests-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/lakefile.toml
 
-[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/d25a8d30c4909f9ee88c1a34d8183eee85e47683/specs/000-feedback-loop/research.md
+[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/5aacf4ee826cc2cceccc6a107bec31d72113f2d3/specs/000-feedback-loop/research.md
 
 [lake-config-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
 
@@ -1160,3 +1244,27 @@ source repair. Those remain with their actual owner tasks.
 [release-immutability]: https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes
 
 [runtime-cmake]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/runtime/CMakeLists.txt#L22-L32
+
+[context-cmake-c]: https://github.com/Kitware/CMake/blob/v3.28.3/Modules/CMakeDetermineCCompiler.cmake
+
+[context-cmake-cxx]: https://github.com/Kitware/CMake/blob/v3.28.3/Modules/CMakeDetermineCXXCompiler.cmake
+
+[context-cmake-cflags]: https://github.com/Kitware/CMake/blob/v3.28.3/Modules/CMakeCInformation.cmake
+
+[context-cmake-cxxflags]: https://github.com/Kitware/CMake/blob/v3.28.3/Modules/CMakeCXXInformation.cmake
+
+[context-cmake-linkflags]: https://github.com/Kitware/CMake/blob/v3.28.3/Modules/CMakeCommonLanguageInclude.cmake
+
+[context-leanc]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/bin/leanc.in
+
+[context-with-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/with_env.sh.in
+
+[context-lake-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
+
+[context-install]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/InstallPath.lean
+
+[context-env-test]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/tests/env/test.sh
+
+[lean-mk]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lean.mk.in
+
+[context-make]: https://www.gnu.org/software/make/manual/make.pdf

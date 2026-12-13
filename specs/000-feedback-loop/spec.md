@@ -67,8 +67,11 @@ records the fixed existing timing authority and source evidence.
   snippet callbacks. QC002 durably acknowledges owned root/native-semantic
   starts before their invocation. QC011 observes actual descendant lifecycle
   asynchronously; it does not pause children for a durable acknowledgment.
-  Missing/dropped/truncated events, interruption or sink failure prohibit
-  complete-history acceptance while preserving the native result. Failed
+  Missing/dropped/truncated required events or failed delivery prohibit
+  complete-history acceptance while preserving the native result. A fully
+  recorded native failure or signal is not itself missing history; retain its
+  actual terminal. Only genuinely missing endpoints remain unmatched, and a
+  semantic body without a returned result has no fabricated JobResult. Failed
   recording/ingestion/publication cannot be hidden by successful native work. No CI-only artifact, ignored local log or fixed-retention deletion
   substitutes for that history. Publication does not autonomously commit
   unrelated user work.
