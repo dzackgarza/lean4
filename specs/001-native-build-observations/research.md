@@ -287,7 +287,7 @@ that release's actual revision and documented invocation contract, without
 inventing a command name in this feature.
 
 The actual receiving QC design is committed at
-[5265a7f05088d04e94745728b567e490ad407b4d][qc-design]. It selects the
+[0f92d55976a0310da5b8d82035c8fe68754f8e54][qc-design]. It selects the
 same independently qualified descendant observer for compiler, shell and perf
 children, with actual task/exec identity, exact ordered command input and
 checked completeness. It preserves native compiler/cache identity and
@@ -749,7 +749,7 @@ registered benchmark route when selected, while preserving every original
 suite obligation. This feature requests no additional benchmark target,
 metric or planning-time benchmark run.
 
-### Unchanged native compiler and portable distribution
+### Unchanged native compiler and archive qualification
 
 [src/CMakeLists.txt][src-cmake] defaults LEANC_CC to CMAKE_C_COMPILER and
 configures [src/Leanc.lean][leanc-source], which embeds and spawns that compiler.
@@ -769,8 +769,9 @@ compilation/linking, its flag-reporting options and the normal Lake client;
 inspect the actual compiler execution and retained flags. The optional observer
 uses only its published shared interface. A separate release build also uses
 the complete required timing route and qualifies its actual source/compiler/
-library/archive tuple. No changed compiler identity, forced cache invalidation,
-hash override or altered reported toolchain version is permitted.
+library/archive tuple. Preserve the actual compiler and native cache identities and reported version;
+do not forge hashes, invalidate caches to conceal a changed compiler, or hide a
+necessary dependency-tuple adoption.
 ## Native controls and delivery
 
 Existing owners are `tests/lake/tests/failFast`, `logLevel`, `noBuild`, `trace`,
@@ -808,26 +809,117 @@ is a bootstrap library configuration, explicitly not the executable build.
 Do not create a new standalone package or copy the native build to avoid those
 dependencies. The ordinary supported fork source build is the producer route.
 
-The [upstream development guide][development] supports a fork tag producing a
-portable release. Publish that immutable source tag and matching native archive,
-then qualify the existing separate-installation path in
+### Initial Linux archive construction and publication
+
+The initial product is the Linux x86-64 producer on the explicitly qualified
+native OS/ABI profile. Its build starts at recorded T001 preparation, continues
+through the complete T002–T005 producer, and passes T006 on the exact final
+source and selected OFF-to-ON stage chain. The release worker records the real
+compiler, shared-library prerequisites, generated CMake caches and install
+manifest. A Linux label alone does not prove relocatability or compatibility.
+
+The pinned [tag CI][tag-ci] selects check level 3 for a fork tag, includes
+macOS/Windows and stamped stage2 builds, and makes publication depend on that
+whole matrix. Its [build template][build-template] starts a fresh build with
+the normal previous stage, can invoke old stage0 Lake, and explicitly builds
+external lean4lean/con-leche and Cargo-based nanoda/con-ron before installation.
+Those external targets are `EXCLUDE_FROM_ALL` in [src/CMakeLists.txt][src-cmake].
+The upstream-only [PR publication workflow][pr-release] is not a fork-local
+alternative. Neither automatic tag creation through an API nor a fresh-client
+check of the finished archive establishes that its earlier construction used
+the required qualified observers.
+
+| Construction choice | Source-backed consequence | Decision |
+| --- | --- | --- |
+| Reuse the already qualified native Linux stage2, its generated install rules and the existing tar/zstd format | Preserves the actual observed OFF-to-ON chain, native build/test results and exact delivered artifacts | Selected |
+| Drive the unmodified fork-tag matrix, or adapt that complete matrix for this first release | The former runs unqualified earlier Lake/platform/Cargo paths; the latter would require additional platform and external-producer qualification beyond this Linux dependency | Keep its ordinary releases intact; it is not the first-core artifact constructor |
+
+For the selected route, T006 must qualify the actual ON stage2 used by T007,
+including the complete registered native suite and N01–N11/N13 controls on
+that tuple. Prepare that stage through the supported
+`STAGE1_PREV_STAGE=<qualified OFF stage1>` route even when the optional existing
+benchmark is not selected; preserve the benchmark's separate original
+obligations. The source includes the maintained release policy before this
+qualification. If its content, build options or source identity changes,
+rebuild and requalify the affected native closure before packaging.
+
+The [native install rules][src-cmake] own the binaries, libraries, headers,
+sources and licenses. Invoke [CMake's existing install operation][cmake-install]
+on the qualified stage2, with an empty task-owned destination:
+
+```sh
+cmake --install "$qualified_on_build/stage2" --prefix "$install_root/$release_dir"
+tar -C "$install_root" -cf - "$release_dir" | zstd --no-progress -o "$archive"
+sha256sum "$archive"
+```
+
+Here the paths and release directory name are recorded outputs of the actual
+qualified build. Run the pipeline with pipe failure propagation through the
+same published QC002/QC011 route, preserving their distinct native-semantic
+and asynchronous descendant guarantees. CMake installs an already built
+binary tree without invoking its generated build system; the root project's
+`install` instead forwards to stage1, so it is not this stage2 selector.
+The tar/zstd construction reuses the pinned build template's archive format.
+Keep the real native defaults and install rules; no stamping reconfiguration,
+compiler replacement, private wrapper path or hidden fresh release build may
+occur after qualification. If a separate archive build is necessary, its whole
+actual preparation, OFF-to-ON construction and native acceptance run under
+the same required observations before installation.
+
+T007 owns one narrow maintained-fork publication-policy change in the existing
+`.github/workflows/ci.yml`: use the [documented ordered tag patterns][tag-filters]
+`['*', '!cas-native-build-*']` for its push trigger. This reserves only the
+versioned `cas-native-build-<full source commit>` namespace for these already
+qualified Linux artifacts. Preserve the existing branch, pull-request, merge,
+schedule, dispatch and other tag behavior. The pinned inventory of all twenty
+workflows has no other tag-push or release/create build trigger; recheck the
+actual release source before delivery. This is an explicit reviewed owner
+change, not a disabled workflow, token-based event suppression or skipped
+native acceptance. No new workflow, repository, build runner or artifact
+registry is introduced.
+
+After the complete native and fresh-client checks, the authorized publisher
+creates the exact-source tag, verifies its remote target, and uses the
+[ordinary release CLI][release-cli], with explicit archive/checksum assets:
+
+```sh
+gh release create "$release_tag" "$archive" "$checksums" \
+  --repo dzackgarza/lean4 --verify-tag --latest=false --notes-file "$release_notes"
+```
+
+The notes bind the source commit, generated build/install tuple, complete
+native acceptance, archive digest, shared timing publication and actual
+consumer profile. Verify the published tag target and downloaded asset bytes.
+The immutable-release requirement uses GitHub's existing
+[release-immutability policy][release-immutability], which the authorized
+repository owner must verify or enable before this new release is published.
+A draft is mutable, and a digest alone does not establish platform-enforced
+tag/asset immutability. No tag force-update or asset replacement closes T007.
+
+Fresh-client N12 runs outside the producing checkout and without its build
+directories or private recorder paths. Use the actual required native Linux
+libraries/ABI; check that the installed binaries resolve those declared
+dependencies and that public `leanc` compiles/links with `LEAN_CC` unset.
+Then qualify the existing separate-installation path in
 [Lake.Config.InstallPath][install-path]: invoke the fork Lake with
 `LAKE_OVERRIDE_LEAN=true` and `LEAN_SYSROOT` selecting the unchanged original
-Lean installation. Lake keeps its own matching libraries while its `LeanInstall`
-uses the actual original compiler and its reported git hash. Record the source,
-archive digest, Lake/library identities, original compiler and exact Mathlib
-revision/artifact tuple. A fresh client must import the observation API, reuse
-the actual original Mathlib artifacts and execute the library and CLI controls.
-This is required qualification, not an assertion that the two installations
-are already binary-compatible.
+Lean installation. Lake keeps its own matching libraries while its
+`LeanInstall` uses the actual original compiler and reported git hash.
+Record the source, archive digest, Lake/library identities, original compiler
+and exact Mathlib revision/artifact tuple. The fresh client imports the
+observation API, reuses the actual original Mathlib artifacts and executes
+the complete library/CLI N10/N12/N13 controls. These are required tests,
+not a claim that compatibility has already been established.
 
-If that profile fails qualification, T007 must instead qualify the complete
-affected compiler/dependency tuple and supply the explicit rebuild and adoption
-inputs to QC T006 and CAS T160 before their first use. It must not override a
-git hash, silently select a different compiler, discard Mathlib validation or
-claim the old artifacts remain reusable. A local source commit or linked build
-directory alone does not satisfy either portable release route. The documented
-fork tag naming/release rules apply; upstream merge is not a prerequisite.
+If that profile fails qualification, T007 must qualify the complete affected
+compiler/dependency tuple and supply the explicit rebuild and adoption inputs
+to QC T006 and CAS T160 before first use. It cannot override a git hash,
+silently select a different compiler, discard Mathlib validation or claim old
+artifacts remain reusable. The same observed construction and publication
+route applies to the affected tuple. A local source commit, linked build
+directory, unqualified source-only archive or stock tag workflow is insufficient.
+Upstream merge is not a prerequisite.
+
 
 The first release is based on the selected 4.37.0-rc2 source. T008 separately
 qualifies the additional notebook compiler pins actually required by its
@@ -1005,9 +1097,17 @@ source repair. Those remain with their actual owner tasks.
 [ccache-current-wrappers]: https://ccache.dev/manual/latest.html#_using_ccache_with_other_compiler_wrappers
 [lake-tests-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/lakefile.toml
 
-[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/5265a7f05088d04e94745728b567e490ad407b4d/specs/000-feedback-loop/research.md
+[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/0f92d55976a0310da5b8d82035c8fe68754f8e54/specs/000-feedback-loop/research.md
 
 [lake-config-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
 
-[qc-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/5265a7f05088d04e94745728b567e490ad407b4d/specs/000-feedback-loop/spec.md
-[qc-consumer-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/5265a7f05088d04e94745728b567e490ad407b4d/specs/002-qc-contract/spec.md
+[qc-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/0f92d55976a0310da5b8d82035c8fe68754f8e54/specs/000-feedback-loop/spec.md
+[qc-consumer-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/0f92d55976a0310da5b8d82035c8fe68754f8e54/specs/002-qc-contract/spec.md
+
+[tag-ci]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.github/workflows/ci.yml
+[build-template]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.github/workflows/build-template.yml
+[pr-release]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.github/workflows/pr-release.yml
+[cmake-install]: https://cmake.org/cmake/help/v3.21/manual/cmake.1.html#install-a-project
+[tag-filters]: https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore
+[release-cli]: https://cli.github.com/manual/gh_release_create
+[release-immutability]: https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/prevent-release-changes
