@@ -64,7 +64,10 @@ upstream merge. Additional notebook pins are qualified before their own use.
 whose construction and dependencies are reproducible outside the author checkout.
 
 **Independent Test**: Perform the complete N11 recorded bootstrap and native
-qualification, then N12 from a fresh archive consumer. Qualify each additional
+qualification, then N12 from a fresh installed archive consumer, including N10
+and the entire N13 configuration/lock matrix outside the producer checkout.
+This independent installed-consumer execution is additional to T006's prior
+producer qualification. Qualify each additional
 compiler line through its actual receiving use; the initial core does not
 assume cross-version compatibility.
 
@@ -76,8 +79,10 @@ assume cross-version compatibility.
    use, with no dependency on the unbuilt Lean producer or later core integration.
 2. **Given** the fully qualified final source and its archive, **when** a fresh
    caller imports and invokes the observation interface, **then** the exact
-   source, compiler, libraries, interface and archive identities agree and the
-   original compiler/Mathlib profile is retained only after real qualification.
+   source, compiler, libraries, interface and archive identities agree, the
+   fresh installed tuple passes N10 and the entire N13 matrix as part of N12,
+   and the original compiler/Mathlib profile is retained only after that real
+   qualification.
 3. **Given** an incompatible profile, changed asset or missing construction
    evidence, **when** release qualification is attempted, **then** it fails;
    any required complete compiler/dependency adoption is qualified explicitly
@@ -108,7 +113,7 @@ their outcomes without replacing complete native qualification.
 | N09 External interruption and observer failure | New `buildObservations` native fixture | Interrupt the known long-running native fixture after its actual start. Retain start and observed process termination; do not invent a terminal JobResult. A failing sink is visible, preserves the real native outcome and cannot pass complete-history acceptance. |
 | N10 Library and CLI parity | New `buildObservations` library client plus native CLI invocation | Both entrypoints expose the same initial configuration/load and job/action/result contract for the same real fixture, including the existing library checkNoBuild path. No rounded CLI text or saved trace is used as the event source. |
 | N11 First source bootstrap and non-Lake entry qualification | Existing release preset, CMake/Make and leanmake | With the independently published QC T002/T011 tuple, separately record exact native leantar/mimalloc/cadical preparation, including cold/reuse/failed/interrupted cases. Each separate OFF or ON root has its own verified mimalloc source at the literal mimalloc/src/mimalloc layout and its own absolute FetchContent override before configure; wrong pin, missing header/source or failed/interrupted materialization rejects preparation without an unobserved fallback. Preserve other verified inputs. Record each actual CTest test/fixture entry with unchanged selection and native disposition. T001 qualifies only supported non-Lake entries. Both the workspace-free native TOML CTest registration and documented focused wrapper wait for the complete T002–T005 producer; installation/root/environment setup is observed even when no workspace config or build job exists. Record actual stage0/stage1 configure, compiler-ID/try-compile work, compilation, archives, links and nested leanmake execution under the unchanged native commands/results and jobserver. The released QC lifecycle interface owns each actual start/outcome. Interrupt an entered generated compile/link command with the observer functioning: retain its actual signal/exit terminal and matched observed process lifetime; leave only a genuinely missing semantic endpoint unmatched, without a fabricated JobResult. A distinct observer-loss control preserves delivered records and rejects incomplete history. Fail recording/ingestion/publication after a completed command: preserve its true result and reject complete-history acceptance. Required records survive normal publication and fresh checkout without depending on CMake snippet cleanup. No previously built Lean observation release or QC T009 is required as an input. The complete registered suite, including pkg/misc_dir/Lake build paths, first executes at T006 after T002–T005; T001's independent entry qualification does not claim that closure. The existing harness also records actual compile/link/execute/interpret phases, conditional header work, direct non-Lake focused execution, the later prepared-LAKE wrapper with its outer configured load and nested config-free child, every entered TOML case, and all actual measurement/repetition invocations and true target exec/terminal observations, preserving the source-defined outputs/statuses and benchmark metric semantics. The complete source inventory also binds direct compiler/plugin paths and declared Markdown/docparse/server case owners. Cold/reused/failed/interrupted/disabled-phase and sink-failure controls are fixed in the design; preserve native ccache hits/misses, sharing and invalidation on an underlying compiler change, and distinguish perf failure before target exec from actual target nonzero/interruption; no outer interval substitutes for these constituents. |
-| N12 Published consumer | Supported fork archive, separate Lake/original Lean profile and fresh real native client | Verify archive/source/compiler/Lake/library identities, import the observation API and original Mathlib artifact, then execute N10. Preserve the original compiler/Mathlib tuple only after that actual qualification; otherwise qualify and explicitly adopt the complete affected tuple. The dependency is reproducible outside the author's checkout, including N13's configured initial library/CLI route. Public leanc must compile/link with its actual configured compiler/flags and LEAN_CC unset, without access to private bootstrap views; any separately built archive has its own observed, qualified tuple. The actual published Linux x86-64 archive comes from the qualified ON stage2's existing install rules and tar/zstd format. The observed final-source build passes the complete native suite before packaging; root install must not silently choose stage1. Verify T005's maintained `cas-native-build-*` filter was included in T006's qualified source and leaves ordinary tags and branch/PR behavior intact; verify all actual workflow triggers, remote tag target and downloaded archive digest. Delivered tags/assets are not replaced; use an already enabled immutable-release setting without requiring a repository-wide change. Missing or altered assets, a wrong source/tuple, unresolved private paths, absent native acceptance or incomplete construction observations reject release. Fresh-client checks cannot retroactively validate its construction. Fixed tag controls are an actual `cas-native-build-<full commit>` tag (reserved), `v4.37.0-rc2` and `release-check` (ordinary tag behavior preserved), plus master push and pull request (unchanged original selectors). |
+| N12 Published consumer | Supported fork archive, separate Lake/original Lean profile and fresh real native client | Verify archive/source/compiler/Lake/library identities and import the observation API and original Mathlib artifact. Outside the producer checkout, execute N10 and the entire N13 acceptance matrix on this fresh installed tuple as part of N12; every cold/warm/changed/reconfigure, same-process header reuse, invalid configuration, contention/interruption, root/local-dependency, TOML/system-config and configured/workspace-free library/CLI control remains required. T006's prior producer-suite results do not discharge this independent installed-consumer execution. Preserve the original compiler/Mathlib tuple only after that actual qualification; otherwise qualify and explicitly adopt the complete affected tuple. The complete qualified dependency and its N10/N12/N13 controls are reproducible outside the author's checkout. Public leanc must compile/link with its actual configured compiler/flags and LEAN_CC unset, without access to private bootstrap views; any separately built archive has its own observed, qualified tuple. The actual published Linux x86-64 archive comes from the qualified ON stage2's existing install rules and tar/zstd format. The observed final-source build passes the complete native suite before packaging; root install must not silently choose stage1. Verify T005's maintained `cas-native-build-*` filter was included in T006's qualified source and leaves ordinary tags and branch/PR behavior intact; verify all actual workflow triggers, remote tag target and downloaded archive digest. Delivered tags/assets are not replaced. If platform immutable-release protection was already enabled, use it and record that fact; otherwise its absence is not a release blocker. No repository-wide setting change is required. Exact tag/asset identities, downloaded digests, no replacement and verified native/fresh-consumer qualification remain unconditional. Missing or altered assets, a wrong source/tuple, unresolved private paths, absent native acceptance or incomplete construction observations reject release. Fresh-client checks cannot retroactively validate its construction. Fixed tag controls are an actual `cas-native-build-<full commit>` tag (reserved), `v4.37.0-rc2` and `release-check` (ordinary tag behavior preserved), plus master push and pull request (unchanged original selectors). |
 | N13 Configuration and workspace before jobs | New buildObservations configured CLI build/env and library load controls, existing manifest/postUpdate/reservoirConfig/translateConfig fixtures | Execute the fixed cold/warm/changed/reconfigure, same-process header-cache, invalid-source, interruption/concurrent-lock, root/local-dependency and TOML/system-config cases. Each actual blocking trace-lock acquisition has its own interval including contention; the nonblocking configuration try-lock retains its actual acquired/refused/error result. Interrupted acquisition has no fabricated success or semantic end. Before release or interruption, the fixed Linux fixture must independently observe the actual blocked FLOCK request with the correct native PID, READ/WRITE mode and trace device/inode in /proc/locks. A pre-call start alone is insufficient. No extra production lock, handshake or timing threshold is permitted. Preserve native results, cache files and lock order; distinguish import/evaluation from elaboration/write. Context reaches setup before BuildContext and later jobs; outer process timing cannot substitute for it. |
 
 N07 extends the pinned native cache and archive owners and their existing local
@@ -228,8 +233,14 @@ mandatory source build and test gates remain required.
   its own libraries with `LAKE_OVERRIDE_LEAN=true` and `LEAN_SYSROOT` selecting
   the unchanged original 4.37.0-rc2 Lean/Mathlib tuple. Record source, native
   interface, actual compiler/Lake/library identities, archive digest and the
-  successful fresh-consumer import, Mathlib artifact reuse and invocation. If
-  that profile fails, qualify the complete affected compiler/dependency tuple
+  successful fresh-consumer import and Mathlib artifact reuse. Outside the
+  producer checkout, the fresh installed tuple must execute N10 and the entire
+  N13 acceptance matrix as part of N12, including every warm/reconfigure,
+  same-process cache, invalid-configuration, lock-wait/interruption, local
+  dependency and configured/workspace-free library/CLI case. The prior T006
+  producer suite remains separately mandatory and cannot discharge this
+  installed-consumer qualification. If that profile fails, qualify the complete
+  affected compiler/dependency tuple
   and make every rebuild/adoption input explicit at the consuming owners before
   use. No hash override, assumed ABI compatibility or silent compiler switch
   is permitted. Build-time compiler observation views must not become a
@@ -244,8 +255,11 @@ mandatory source build and test gates remain required.
   T005 owns the existing-ci namespace policy for `cas-native-build-*` before
   T006 qualifies the final source. T007 consumes that qualified policy/source
   and owns the exact remote tag and normal verified-tag release publication.
-  Use an already enabled platform immutable-release policy, but require no
-  repository-wide setting change. Preserve all ordinary upstream workflow
+  If platform immutable-release protection was already enabled, use it and
+  record that fact. If it was not enabled, its absence is not a release blocker;
+  no repository-wide setting change is required. Exact tag/asset identity,
+  downloaded digest, no-replacement and complete native/fresh-consumer
+  qualification remain unconditional. Preserve all ordinary upstream workflow
   behavior and native acceptance; no stock multi-platform/Cargo tag build,
   disabled Actions, token suppression or later archive test substitutes for
   this observed construction. Require the fixed N12 release controls and
@@ -300,8 +314,10 @@ mandatory source build and test gates remain required.
   negative outcomes without fabricated JobResults. Complete recording of a
   native negative control can pass history acceptance; genuinely missing
   required observations or failed delivery cannot.
-- **SC-004**: A fresh consumer obtains the exact qualified producer, imports its
-  public interface and invokes it with the documented compatible tuple.
+- **SC-004**: A fresh consumer outside the producing checkout obtains the exact
+  qualified producer, imports its public interface and completes N12, including
+  N10 and the entire N13 matrix on that installed compatible tuple. Passing only
+  an initial configured entry or the earlier producer suite is insufficient.
 - **SC-005**: The first preparation/build/check is observed through its actual
   released prerequisites; the producer's initial release and later compiler
   qualifications complete without circular dependency on their consumers.

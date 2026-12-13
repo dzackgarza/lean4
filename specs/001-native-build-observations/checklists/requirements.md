@@ -23,6 +23,8 @@
 - [x] Actual native failure/signal, semantic unfinished work and recording completeness are distinct; the c6be835a signal/loss controls are explicit.
 - [x] Scope, prerequisites, release identity and additional compiler qualifications are explicit.
 - [x] The first execution follows the actual complete shared producer releases.
+- [x] N12 requires N10 and the entire N13 matrix on the fresh installed tuple, separately from the producer suite.
+- [x] Existing platform immutability is explicitly conditional; exact identity, digest, no replacement and qualification are unconditional.
 - [x] Actual configuration acquisition waits and immediate try-lock refusal have fixed native controls.
 - [x] External process coverage uses the shared observer; native hooks supply only missing semantic facts.
 
@@ -48,9 +50,11 @@ preserves native benchmark selection separately from unconditional ON-stage2
 and full-suite qualification, actual child inputs, one shared observer, and
 semantic observations at their native owners.
 
-Review02c55c6b requires this existing operative contract to agree with the repaired
-design: retain actual interrupted-process terminals, distinguish absent semantic
-returns and observer loss, and independently establish native lock contention
-before fixture release. All thirteen cases and twelve requirements remain.
-These are authored consistency checks; independent design/specification review
-and future native acceptance are separate.
+The operative contract retains actual interrupted-process terminals, distinguishes
+absent semantic returns and observer loss, and independently establishes native
+lock contention before fixture release. Fresh installed-consumer qualification
+runs N10 and the entire N13 matrix; a prior producer-suite run is insufficient.
+Platform release protection is used only if already enabled, while exact
+identities, digest verification, no replacement and full qualification always
+apply. All thirteen cases and twelve requirements remain. These are authored
+consistency checks; independent review and future native acceptance are separate.
