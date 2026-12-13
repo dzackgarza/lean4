@@ -7,6 +7,10 @@
 **Scope**: implement the bounded native observation producer in [spec.md](spec.md).
 No implementation or successful source build is asserted by this planning change.
 
+**Receiving planning source:** `ai-review-ci@5aa3003a798a3e0a1f3f3b40e4c50044805dc5c0`,
+`specs/000-feedback-loop/tasks.md`. Native T001 consumes the released T002/T011
+interface. The post-core T012 libtest capability adds no prerequisite to this producer.
+
 ## Complete native test and measurement attachment
 
 T001 consumes the published QC000 T002 command/native-event interface and complete
