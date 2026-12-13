@@ -287,14 +287,22 @@ that release's actual revision and documented invocation contract, without
 inventing a command name in this feature.
 
 The actual receiving QC design is committed at
-[0f92d55976a0310da5b8d82035c8fe68754f8e54][qc-design]. It selects the
-same independently qualified descendant observer for compiler, shell and perf
-children, with actual task/exec identity, exact ordered command input and
-checked completeness. It preserves native compiler/cache identity and
-distinguishes QC002's acknowledged owned invocation from QC011's asynchronous
-child observations. This is the committed planning source; T001 still requires
-the actual compatible QC002/011 implementation release before its first run.
-The [governing feedback specification][qc-requirements] and its [consumer contract][qc-consumer-requirements] are committed at that same revision. They require complete QC011 before native Lean bootstrap and retain the full later profile closure. These committed specifications are requirements, not a claim that the recorder or native observer is already implemented.
+[d25a8d30c4909f9ee88c1a34d8183eee85e47683][qc-design]. It selects the
+supported strace6.8 process observer within the existing command owner and
+reader, with actual root/descendant relationships, observed command intervals,
+native exit/signal outcomes and checked completeness. Its comparison context
+retains the run/revision/toolchain/environment, selected native input, cwd and
+ordered argv needed by the real build. Preserve its stated observation-clock
+and endpoint meanings; later receipt time is not a measured process boundary.
+Native in-process body/action clocks remain at their existing owners.
+
+The design preserves native compiler/cache identity and separates QC002's
+acknowledged owned invocation from QC011's asynchronous descendant observations.
+This is the corrected committed producer design; its specification/task
+promotion proceeds through the QC native gates. T001 still requires the
+complete compatible QC002/011 implementation release before its first run.
+The full constituent, causal, outcome, interruption and durable-history
+requirements remain unchanged.
 
 The pinned [root CMake configuration][root-cmake] rejects non-Makefile
 generators. Its [release preset][presets] selects Unix Makefiles, and the
@@ -311,7 +319,7 @@ had CMake 4.4.5; this planning change installs or builds nothing.
 | CMake instrumentation/configure diagnostics | [InstrumentCommand][cmake-instrument-source] writes its snippet after return; CollectTimingData ignores callback failure before deleting temporary inputs. A parent configure interval does not observe its internal acquisitions or all children. | Optional diagnostics; neither required starts nor durable history depend on them. |
 | Compiler-command views wrapped by ccache | The pinned build selects ccache when available. [ccache's supported wrapper contract][ccache-wrappers] warns that placing another wrapper where the real compiler belongs hashes the wrapper and changes compiler-type discovery/cache sharing. Real compiler upgrades may then be missed. | Rejected. Do not replace CMAKE_C_COMPILER/CMAKE_CXX_COMPILER with recorder views or change the cache identity policy. |
 | ccache prefix_command / prefix_command_cpp | These documented settings let ccache keep the real compiler as its identity while invoking a wrapper for actual compilation and, separately, preprocessing. They do not cover direct compiler identification outside ccache, every native descendant or perf's real target. | A valid narrower compiler-only attachment, but not selected: the required shared descendant observer already covers those actual processes without adding compiler-specific configuration. |
-| QC000 T002 common command/native-event interface plus complete QC000 T011 descendant-process observation | One published shared recorder/reader/publication route, with actual owned root/descendant creation, successful exec-image transition, failure/interruption and terminal exit/signal, attributable command/input context, and checked loss/sink handling. Native semantic events remain at their existing owners. | Selected before the first native preparation, configure, build or check. T011 is a complete independently qualified engineering producer after T002; it does not wait for native Lean, QC T006/T009, CAS T172 or the later Cargo producer. |
+| QC000 T002 common command/native-event interface plus complete QC000 T011 descendant-process observation | One published shared recorder/reader/publication route, with actual owned root/descendant relationships, observed command/process intervals, successful or failed program start, interruption and terminal exit/signal, with the run/revision/toolchain/environment, selected native input, cwd and ordered argv needed for build comparison, and checked incomplete-history/sink handling. Native semantic events remain at their existing owners. | Selected before the first native preparation, configure, build or check. T011 is a complete independently qualified engineering producer after T002; it does not wait for native Lean, QC T006/T009, CAS T172 or the later Cargo producer. |
 
 Use the actual compatible published QC002/011 tuple and its qualified invocation
 contract. A planned callback, an outer process interval or a trace of receipt times
@@ -324,7 +332,7 @@ native meaning. An invocation attempt is not proof that its target executed.
 Retain failed-before-exec, actual target nonzero exit, signal and unmatched interrupted
 states separately, including observer failure after a native command completed.
 No later record repairs an unobserved first run or turns incomplete history into success.
-QC011's descendant kernel feed is asynchronous: it does not claim a durable
+QC011's descendant process observations are asynchronous: it does not claim a durable
 acknowledgment before each child continues. Missing/dropped/truncated events,
 interruption or sink failure prohibit complete-history acceptance, while native
 execution/results remain unchanged. No new handshake is added at this owner.
@@ -1138,12 +1146,10 @@ source repair. Those remain with their actual owner tasks.
 [ccache-current-wrappers]: https://ccache.dev/manual/latest.html#_using_ccache_with_other_compiler_wrappers
 [lake-tests-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/lakefile.toml
 
-[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/0f92d55976a0310da5b8d82035c8fe68754f8e54/specs/000-feedback-loop/research.md
+[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/d25a8d30c4909f9ee88c1a34d8183eee85e47683/specs/000-feedback-loop/research.md
 
 [lake-config-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
 
-[qc-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/0f92d55976a0310da5b8d82035c8fe68754f8e54/specs/000-feedback-loop/spec.md
-[qc-consumer-requirements]: https://github.com/dzackgarza/ai-review-ci/blob/0f92d55976a0310da5b8d82035c8fe68754f8e54/specs/002-qc-contract/spec.md
 
 [tag-ci]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.github/workflows/ci.yml
 [build-template]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/.github/workflows/build-template.yml
