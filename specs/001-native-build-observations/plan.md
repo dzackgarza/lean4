@@ -270,16 +270,17 @@ the actual built producer, not a scenario server. Existing native fixture
 cleanup remains owned by the fixture; do not manually remove build trees.
 
 T011 has a separate [literal source-policy command](tasks.md#t011-source-policy-check).
-It parses the actual workflow files with the already prepared Python/PyYAML
-environment and compares their complete parsed workflow definitions and file
-inventory with pinned97c12b4, allowing only the ordered reserved-tag exclusion.
-The fixed disabled-configure-job and changed-runner controls reject ordinary
-CI changes even when the reserved-tag exclusion is correct. The fixed ordinary and reserved
-tags, master push, pull-request/merge-group selection, schedule and manual inputs
-have command-decided outcomes. It checks the actual candidate even after commit;
-an empty working-tree diff cannot pass an unchanged wildcard policy. No source
-build, tag push, new permanent checker or second workflow enters this command.
-T006 still qualifies the exact final source and T007 its published archive.
+Using prepared Python 3 and Git, it requires the exact pinned workflow file
+inventory, modes and byte-for-byte contents, permitting only the one literal
+ordered reserved-tag exclusion line in ci.yml's unique pinned on.push.tags
+context. It does not approximate Actions YAML parsing. The ordinary/reserved
+tag examples still run; every other selector, job, runner, permission and
+step is preserved by exact bytes. All prior negative controls remain, and
+timeout-minutes20-to-024 and cancel-in-progress true-to-tRuE must reject.
+It checks the actual candidate even after commit; an unchanged wildcard
+cannot pass. No source build, tag push, dependency install, permanent checker
+or second workflow enters this command. T006 qualifies the exact final source
+and T007 its published archive.
 
 Before claiming an implementation unit complete, build its actual affected
 native dependency closure and pass its relevant native tests. Before complete release, pass the
