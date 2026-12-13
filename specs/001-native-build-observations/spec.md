@@ -107,9 +107,9 @@ their outcomes without replacing complete native qualification.
 | N08 Concurrent jobs and runs | New `buildObservations` native fixture | Run two real native builds with distinct run context and overlapping job names. Their identities, original outcomes and measured actions remain disjoint. Two actual racing fetchOrCreate attempts retain distinct producer identities and one authoritative stored winner; memoized reuse creates no duplicate execution. Native scheduling and outputs are unchanged. |
 | N09 External interruption and observer failure | New `buildObservations` native fixture | Interrupt the known long-running native fixture after its actual start. Retain start and observed process termination; do not invent a terminal JobResult. A failing sink is visible, preserves the real native outcome and cannot pass complete-history acceptance. |
 | N10 Library and CLI parity | New `buildObservations` library client plus native CLI invocation | Both entrypoints expose the same initial configuration/load and job/action/result contract for the same real fixture, including the existing library checkNoBuild path. No rounded CLI text or saved trace is used as the event source. |
-| N11 First source bootstrap and non-Lake entry qualification | Existing release preset, CMake/Make and leanmake | With the independently published QC T002/T011 tuple, separately record exact native leantar/mimalloc/cadical preparation, including cold/reuse/failed/interrupted cases. Each separate OFF or ON root has its own verified mimalloc source at the literal mimalloc/src/mimalloc layout and its own absolute FetchContent override before configure; wrong pin, missing header/source or failed/interrupted materialization rejects preparation without an unobserved fallback. Preserve other verified inputs. Record each actual CTest test/fixture entry with unchanged selection and native disposition. T001 qualifies only supported non-Lake entries. Both the workspace-free native TOML CTest registration and documented focused wrapper wait for the complete T002–T005 producer; installation/root/environment setup is observed even when no workspace config or build job exists. Record actual stage0/stage1 configure, compiler-ID/try-compile work, compilation, archives, links and nested leanmake execution under the unchanged native commands/results and jobserver. The released QC lifecycle interface owns each actual start/outcome. Interrupt a generated compile/link command after its durable start and retain the unmatched observation. Fail recording/ingestion/publication after a completed command: preserve its true result and reject complete-history acceptance. Required records survive normal publication and fresh checkout without depending on CMake snippet cleanup. No previously built Lean observation release or QC T009 is required as an input. The complete registered suite, including pkg/misc_dir/Lake build paths, first executes at T006 after T002–T005; T001's independent entry qualification does not claim that closure. The existing harness also records actual compile/link/execute/interpret phases, conditional header work, direct non-Lake focused execution, the later prepared-LAKE wrapper with its outer configured load and nested config-free child, every entered TOML case, and all actual measurement/repetition invocations and true target exec/terminal observations, preserving the source-defined outputs/statuses and benchmark metric semantics. The complete source inventory also binds direct compiler/plugin paths and declared Markdown/docparse/server case owners. Cold/reused/failed/interrupted/disabled-phase and sink-failure controls are fixed in the design; preserve native ccache hits/misses, sharing and invalidation on an underlying compiler change, and distinguish perf failure before target exec from actual target nonzero/interruption; no outer interval substitutes for these constituents. |
+| N11 First source bootstrap and non-Lake entry qualification | Existing release preset, CMake/Make and leanmake | With the independently published QC T002/T011 tuple, separately record exact native leantar/mimalloc/cadical preparation, including cold/reuse/failed/interrupted cases. Each separate OFF or ON root has its own verified mimalloc source at the literal mimalloc/src/mimalloc layout and its own absolute FetchContent override before configure; wrong pin, missing header/source or failed/interrupted materialization rejects preparation without an unobserved fallback. Preserve other verified inputs. Record each actual CTest test/fixture entry with unchanged selection and native disposition. T001 qualifies only supported non-Lake entries. Both the workspace-free native TOML CTest registration and documented focused wrapper wait for the complete T002–T005 producer; installation/root/environment setup is observed even when no workspace config or build job exists. Record actual stage0/stage1 configure, compiler-ID/try-compile work, compilation, archives, links and nested leanmake execution under the unchanged native commands/results and jobserver. The released QC lifecycle interface owns each actual start/outcome. Interrupt an entered generated compile/link command with the observer functioning: retain its actual signal/exit terminal and matched observed process lifetime; leave only a genuinely missing semantic endpoint unmatched, without a fabricated JobResult. A distinct observer-loss control preserves delivered records and rejects incomplete history. Fail recording/ingestion/publication after a completed command: preserve its true result and reject complete-history acceptance. Required records survive normal publication and fresh checkout without depending on CMake snippet cleanup. No previously built Lean observation release or QC T009 is required as an input. The complete registered suite, including pkg/misc_dir/Lake build paths, first executes at T006 after T002–T005; T001's independent entry qualification does not claim that closure. The existing harness also records actual compile/link/execute/interpret phases, conditional header work, direct non-Lake focused execution, the later prepared-LAKE wrapper with its outer configured load and nested config-free child, every entered TOML case, and all actual measurement/repetition invocations and true target exec/terminal observations, preserving the source-defined outputs/statuses and benchmark metric semantics. The complete source inventory also binds direct compiler/plugin paths and declared Markdown/docparse/server case owners. Cold/reused/failed/interrupted/disabled-phase and sink-failure controls are fixed in the design; preserve native ccache hits/misses, sharing and invalidation on an underlying compiler change, and distinguish perf failure before target exec from actual target nonzero/interruption; no outer interval substitutes for these constituents. |
 | N12 Published consumer | Supported fork archive, separate Lake/original Lean profile and fresh real native client | Verify archive/source/compiler/Lake/library identities, import the observation API and original Mathlib artifact, then execute N10. Preserve the original compiler/Mathlib tuple only after that actual qualification; otherwise qualify and explicitly adopt the complete affected tuple. The dependency is reproducible outside the author's checkout, including N13's configured initial library/CLI route. Public leanc must compile/link with its actual configured compiler/flags and LEAN_CC unset, without access to private bootstrap views; any separately built archive has its own observed, qualified tuple. The actual published Linux x86-64 archive comes from the qualified ON stage2's existing install rules and tar/zstd format. The observed final-source build passes the complete native suite before packaging; root install must not silently choose stage1. Verify T005's maintained `cas-native-build-*` filter was included in T006's qualified source and leaves ordinary tags and branch/PR behavior intact; verify all actual workflow triggers, remote tag target and downloaded archive digest. Delivered tags/assets are not replaced; use an already enabled immutable-release setting without requiring a repository-wide change. Missing or altered assets, a wrong source/tuple, unresolved private paths, absent native acceptance or incomplete construction observations reject release. Fresh-client checks cannot retroactively validate its construction. Fixed tag controls are an actual `cas-native-build-<full commit>` tag (reserved), `v4.37.0-rc2` and `release-check` (ordinary tag behavior preserved), plus master push and pull request (unchanged original selectors). |
-| N13 Configuration and workspace before jobs | New buildObservations configured CLI build/env and library load controls, existing manifest/postUpdate/reservoirConfig/translateConfig fixtures | Execute the fixed cold/warm/changed/reconfigure, same-process header-cache, invalid-source, interruption/concurrent-lock, root/local-dependency and TOML/system-config cases in research. Preserve native results, cache files and lock behavior; real import/evaluation is distinguished from fresh elaboration/write. The same run context reaches setup before BuildContext and later selected jobs; no outer process timing or late observer substitutes for these observations. |
+| N13 Configuration and workspace before jobs | New buildObservations configured CLI build/env and library load controls, existing manifest/postUpdate/reservoirConfig/translateConfig fixtures | Execute the fixed cold/warm/changed/reconfigure, same-process header-cache, invalid-source, interruption/concurrent-lock, root/local-dependency and TOML/system-config cases. Each actual blocking trace-lock acquisition has its own interval including contention; the nonblocking configuration try-lock retains its actual acquired/refused/error result. Interrupted acquisition has no fabricated success or semantic end. Before release or interruption, the fixed Linux fixture must independently observe the actual blocked FLOCK request with the correct native PID, READ/WRITE mode and trace device/inode in /proc/locks. A pre-call start alone is insufficient. No extra production lock, handshake or timing threshold is permitted. Preserve native results, cache files and lock order; distinguish import/evaluation from elaboration/write. Context reaches setup before BuildContext and later jobs; outer process timing cannot substitute for it. |
 
 N07 extends the pinned native cache and archive owners and their existing local
 fixtures; it must not access external services merely to produce a timing event.
@@ -161,21 +161,37 @@ mandatory source build and test gates remain required.
   and complete T011 descendant observer precede the native producer's first
   setup/build/check. T011 follows T002 without waiting for native Lean, QC
   T006/T009, CAS T172 or the later Cargo implementation.
+  Native T001 declares the pinned bootstrap/test owners' relevant environment
+  names before first use; T005 extends that selection through actual Lake
+  setup and child invocation. Actual child-specific inputs, unset/empty state,
+  initial native launch errors and native output are preserved through the
+  released QC interface without persistent raw environments. Nested CTest,
+  helper and CLI entries inherit one active QC011 observer and use QC002
+  semantic ingress; standalone supported entries establish only their one
+  observer. Qualify both actual routes and the fixed distinct-child controls
+  in the design without a new recorder, tracer or command interpretation.
   QC002 acknowledges owned root/native-semantic starts before invocation;
   QC011 observes actual descendant lifecycle asynchronously without delaying
-  each child for an acknowledgment. Missing/dropped/truncated events or sink
-  failure prevent complete-history acceptance. Bootstrap invokes the unchanged native
+  each child for an acknowledgment. The native caller retains its original
+  wait/result/group-cleanup and return boundary without joining observer drainage;
+  the same QC reader owns any continuing observations as pending history.
+  Missing/dropped/truncated events or sink failure prevent complete-history acceptance. Bootstrap invokes the unchanged native
   CMake/Make/leanmake commands and preserves real outcomes and recording
-  failures separately. Interrupted generated commands retain unmatched starts;
-  failed ingestion/publication cannot pass history acceptance. CMake diagnostic
+  failures separately. Preserve every actual exit/signal terminal, including
+  interrupted processes; only genuinely missing required endpoints remain
+  unmatched. No terminal JobResult is fabricated for a semantic body that did
+  not return. Fully recorded native negative controls retain their failure and
+  may satisfy history completeness; failed ingestion/publication may not. CMake diagnostic
   snippets are not the authoritative lifecycle source. No QC T006/T009 input,
   replacement scheduler or manual stage0 edit is permitted. The selected route
   records actual pinned leantar/mimalloc/cadical acquisition/preparation before
   configure, including cold, reuse, failure and interruption. Native CTest
-  test/fixture commands and the focused runner use the same base at their
-  actual entries and existing constituent helpers: compilation/linking,
-  generated/interpreted execution, source/before/after fixtures, conditional
-  header work, actual non-build env child and declared TOML test cases.
+  case/fixture entries and the focused runner use the same base. Complete
+  QC011 observation supplies unchanged external compilation/linking, generated/
+  interpreted execution and other child lifetimes. Native semantic hooks supply
+  actual source/before/after fixtures, case assertions, conditional header reuse,
+  measurement/repetition and declared TOML outcomes missing from that stream.
+  Do not wrap already observed external commands to repeat process coverage.
   Both the workspace-free native TOML CTest registration and prepared-LAKE
   focused wrapper wait for the complete T002–T005 producer. The former still
   performs CLI installation/root/environment setup; the latter additionally
@@ -196,9 +212,12 @@ mandatory source build and test gates remain required.
   registered suite and package/build paths, follows that producer. Preserve every original
   final test, selection, property and outcome. Existing lakeprof/trace_timings
   diagnostics remain; reconstructed output timestamps do not supply native events.
-  Qualify the existing Lake build benchmark through the documented separate
-  ON stage chain using the complete observed OFF-stage1 producer; preserve its
-  actual stage2/stage3, LAKE_EXTRA_ARGS, wrappers and native metrics.
+  When selected by its native benchmark route, qualify the existing Lake
+  build benchmark through the documented separate ON stage chain using the
+  complete observed OFF-stage1 producer; preserve its actual stage2/stage3,
+  LAKE_EXTRA_ARGS, wrappers and native metrics. Every selected or originally
+  mandatory benchmark remains required. Independently, the initial archive
+  always requires the qualified ON stage2 and its full registered native suite.
 - **FR-008**: Native observation controls run through the existing native test
   family and actual library/CLI entrypoints. They compare observer-disabled and
   observer-enabled native outcomes and files. No scenario echo or fabricated
@@ -247,7 +266,11 @@ mandatory source build and test gates remain required.
   selection, import/elaboration/evaluation/write, cache choice and dependency
   materialization through existing CLI build/env and library entries. Preserve
   locks, native errors, configuration defaults, trace/artifact states and
-  selected update behavior; later build events cannot fabricate earlier work.
+  selected update behavior. Observe each existing shared/exclusive trace-lock
+  acquisition at its actual blocking call and the distinct nonblocking
+  configuration try-lock, including contention, refusal and interruption.
+  Preserve ordering and native cleanup; no new lock or retry is introduced.
+  Later build events cannot fabricate earlier work.
 
 
 ### Key Entities
@@ -272,9 +295,11 @@ mandatory source build and test gates remain required.
   reused or unexecuted work is distinguishable without invented execution.
 - **SC-002**: Enabling observation preserves the tested native statuses, files,
   diagnostics, selections, scheduling semantics and cache behavior.
-- **SC-003**: Failure, interruption and incomplete delivery remain visible,
-  never produce a fabricated successful completion, and cannot pass complete
-  history acceptance.
+- **SC-003**: Native failure/signal, unfinished semantic work and recording
+  completeness remain distinct. Preserve actual observed terminals and native
+  negative outcomes without fabricated JobResults. Complete recording of a
+  native negative control can pass history acceptance; genuinely missing
+  required observations or failed delivery cannot.
 - **SC-004**: A fresh consumer obtains the exact qualified producer, imports its
   public interface and invokes it with the documented compatible tuple.
 - **SC-005**: The first preparation/build/check is observed through its actual

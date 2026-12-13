@@ -10,7 +10,7 @@
 
 - [x] The specification states observable producer/consumer behavior and why it is required.
 - [x] It is written for the assigned native implementer and QC caller.
-- [x] Required source, interface, bootstrap and release constraints remain explicit; implementation alternatives stay in the accepted research.
+- [x] Required source, interface, bootstrap and release constraints remain explicit; implementation alternatives stay in the current research.
 - [x] All mandatory template sections are present.
 
 ## Requirement Completeness
@@ -20,16 +20,18 @@
 - [x] Success criteria state outcomes without invented performance thresholds.
 - [x] Both user journeys have independent qualification routes and explicit scenarios.
 - [x] All thirteen fixed native cases, including their failures and boundary cases, remain.
-- [x] Native outcomes, recording failures, reuse, suppression and interruption are distinguished.
+- [x] Actual native failure/signal, semantic unfinished work and recording completeness are distinct; the c6be835a signal/loss controls are explicit.
 - [x] Scope, prerequisites, release identity and additional compiler qualifications are explicit.
 - [x] The first execution follows the actual complete shared producer releases.
+- [x] Actual configuration acquisition waits and immediate try-lock refusal have fixed native controls.
+- [x] External process coverage uses the shared observer; native hooks supply only missing semantic facts.
 
 ## Feature Readiness
 
 - [x] US1 covers the complete native observation producer and original behavior.
 - [x] US2 covers recorded construction, full native qualification and a fresh release consumer.
 - [x] Functional requirements and success criteria describe the same complete behavior.
-- [x] The specification preserves the accepted design and is ready for its own independent review.
+- [x] The specification agrees with the repaired research and remains subject to the actual independent native reviews.
 
 ## Notes
 
@@ -40,7 +42,15 @@ native software-template checklist is applied to this technical producer
 assignment: its required public interfaces and source constraints are part of
 the requested behavior, rather than an unspecified technology choice.
 
-The only acceptance wording clarification is N11's “previously built Lean
-observation release”: the first bootstrap cannot depend on the Lean producer
-being built, while its complete external QC T002/T011 prerequisites remain
-mandatory. No acceptance case or result is removed.
+The first bootstrap cannot depend on the Lean producer being built; its complete
+external QC T002/T011 prerequisites remain mandatory. The current specification
+preserves native benchmark selection separately from unconditional ON-stage2
+and full-suite qualification, actual child inputs, one shared observer, and
+semantic observations at their native owners.
+
+Review02c55c6b requires this existing operative contract to agree with the repaired
+design: retain actual interrupted-process terminals, distinguish absent semantic
+returns and observer loss, and independently establish native lock contention
+before fixture release. All thirteen cases and twelve requirements remain.
+These are authored consistency checks; independent design/specification review
+and future native acceptance are separate.

@@ -287,19 +287,36 @@ not assertions that this planning work ran them.
 | Complete entry parity | Real CLI build/env and library load/build expose the same setup semantics before build jobs; observer-off and observer-on native outputs/statuses/files match. Sink failure cannot satisfy history acceptance or silently fabricate earlier setup. |
 
 For the existing concurrent-configuration fixture, prepare a valid warm trace.
-A fixture handle holds its exclusive trace lock before the actual warm load
-enters the shared acquisition. Release that existing lock after the acquisition
-start is observed; require completion only after release and a distinct
-acquisition interval covering the wait, without a new elaboration or timing
-threshold. Also hold a shared trace lock while a forced reconfigure takes its
-configuration try-lock and enters the exclusive trace acquisition. A second
-reconfigure must retain the actual try-lock refusal/error; releasing the
-fixture handle then permits the first acquisition. The normal cold run records
-the new-trace acquisition. Interrupt a separate entered blocked acquisition:
-retain the real process signal, the unmatched semantic start and no fabricated
-acquired result. Use normal fixture coordination and the existing file locks;
-do not change production scheduling, introduce a new lock, or sleep to manufacture
-a duration. All controls compare native observer-off/on outcomes and artifacts.
+On the selected Linux x86-64 platform, the pinned [native Handle implementation][lock-runtime]
+calls `flock` for both blocking modes and `LOCK_NB` for the try-lock.
+Use the existing kernel's read-only [blocked-lock listing][linux-lock-waiters]
+as a fixture witness: a `-> FLOCK` row identifies an actual blocked request,
+its READ/WRITE mode, native process PID and device/inode. Match all of those to
+the fixture's actual trace handle and native worker in the same PID namespace;
+a pre-call semantic start or a process merely remaining alive is insufficient.
+Keep the fixture holder locked until this exact blocked waiter has been seen.
+The fixture reads this state only to coordinate its release/interruption; it
+adds no production observer, lock, handshake, scheduling change or duration
+threshold. A bounded fixture timeout detects failure to establish the control,
+and cannot substitute for the blocked-state witness.
+
+First hold the trace exclusively, start the actual warm load and require its
+blocked shared/READ acquisition before releasing the holder. Its acquired result
+must occur after release, with the actual acquisition interval and no new
+configuration elaboration. Next hold the trace shared, start forced reconfiguration
+and require its blocked exclusive/WRITE acquisition after its actual successful
+configuration try-lock. While the holder remains locked, a second reconfigure
+must retain the existing immediate try-lock refusal/error. Release only after
+both the blocked-waiter and refusal observations, then require the first native
+acquisition to return. The normal cold run records the new-trace acquisition.
+For the separate interrupted-acquisition control, establish the same exact
+blocked-waiter witness before interrupting; retain the actual process signal,
+no fabricated acquisition success, and an unmatched semantic start only if its
+actual return is absent. Preserve distinct true/false/native-error try-lock
+outcomes, existing cleanup and lock order. All controls compare native
+observer-off/on outcomes and artifacts. The private source-feasibility probe
+confirms that this read-only fixture witness is available on the prepared
+Linux6.8 host; it is not execution of these future Lean controls.
 
 Retain the existing `tests/manifest`, `tests/postUpdate`,
 `tests/reservoirConfig` and `tests/translateConfig` native assertions.
@@ -320,7 +337,7 @@ that release's actual revision and documented invocation contract, without
 inventing a command name in this feature.
 
 The actual receiving QC design is committed at
-[b81cb37eed500ef226c32b9d03a4fdfe165bbfbc][qc-design]. It selects the
+[78c2f5f6699a8763061d1148e0bd158152f8fb12][qc-design]. It selects the
 supported strace6.8 process observer within the existing command owner and
 reader, with actual root/descendant relationships, observed command intervals,
 native exit/signal outcomes and checked completeness. Its comparison context
@@ -380,6 +397,12 @@ while retaining its native failure. Observer loss, missing required endpoints or
 failed delivery cannot pass that acceptance, even when native work succeeded.
 No later record repairs an unobserved first run. QC011 descendants are asynchronous:
 there is no durable acknowledgment before each child continues and no new handshake.
+Preserve the native caller's original wait/status/group-cleanup and return boundary;
+it does not join observer drainage or wait for a surviving descendant's terminal.
+The existing QC run-owned reader retains pending observations through their actual
+end or an explicit incomplete cut. Publication cannot call pending history complete.
+This follows the shared producer's lifetime contract without changing Lean's
+existing ProcessSpawn behavior or introducing another reader or launcher.
 
 ### Native relevant inputs and one inherited observer
 
@@ -541,8 +564,10 @@ or unpack. A missing, changed or failed input stops this selected preparation
 before configure: do not fall back silently to an unobserved acquisition.
 Cold, already-prepared, failed-download/checkout, interrupted-fetch/extract
 and dependency-build failure controls cover all three dependencies. Preserve
-their real outcomes and unmatched starts; no retry or completed measurement
-is invented. No dependency is downloaded or built while writing this plan.
+every observed process start and exit/signal terminal; only genuinely absent
+semantic returns or missing process endpoints remain unmatched. An observed
+signal is a terminal, not a missing endpoint. No retry or completed measurement
+is invented, and observer loss independently fails completeness. No dependency is downloaded or built while writing this plan.
 
 ### Native CTest and focused fixture entry
 
@@ -656,8 +681,10 @@ and averaging unchanged. Even discarded samples executed and retain lifecycle
 evidence. The source checks invalid drop counts after the executions; do not
 move that check as an observation change. A successful child followed by bad
 metric JSON or a write failure is a successful child plus a failed driver,
-not a fabricated failed computation. Native signal/exception disposition and
-unmatched interrupted starts remain distinct from a completed duration.
+not a fabricated failed computation. Retain the actual process exit/signal
+terminal and any returned native exception. Only a genuinely absent semantic
+return or missing process endpoint remains unmatched; do not discard an
+observed terminal or synthesize a result from a partial observation.
 
 #### Fixed bootstrap test controls
 
@@ -827,10 +854,12 @@ The existing [tests/trace_timings.py][test-trace] is another diagnostic
 consumer. Its default collector timestamps CTest stdout on receipt and
 reconstructs completed intervals; its --strace route parses a later
 strace -f -ttt log, closes an unfinished slice at its last observed timestamp,
-and normally deletes intermediate logs. Neither route acknowledges a required
-start to the shared sink before native continuation or supplies in-process
-declared case results. Keep this existing visualizer and its actual meanings;
-do not relabel reconstructed ends as completed lifetimes or build a replacement.
+and normally deletes intermediate logs. Neither route supplies the required
+in-process declared case results or faithful interrupted-lifetime semantics.
+Keep this existing visualizer and its actual meanings; do not relabel its
+reconstructed ends as observed process terminals or build a replacement.
+QC002 owns acknowledged root/native-semantic starts; QC011 descendants remain
+asynchronous, with no per-child acknowledgment barrier.
 
 The minimal additional producer remains the bounded native Job/action/monitor,
 configuration/lock and actual semantic test/fixture/case/result attachments
@@ -1267,7 +1296,7 @@ source repair. Those remain with their actual owner tasks.
 [ccache-current-wrappers]: https://ccache.dev/manual/latest.html#_using_ccache_with_other_compiler_wrappers
 [lake-tests-config]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/tests/lake/lakefile.toml
 
-[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/b81cb37eed500ef226c32b9d03a4fdfe165bbfbc/specs/000-feedback-loop/research.md
+[qc-design]: https://github.com/dzackgarza/ai-review-ci/blob/78c2f5f6699a8763061d1148e0bd158152f8fb12/specs/000-feedback-loop/research.md
 
 [lake-config-env]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/lake/Lake/Config/Env.lean
 
@@ -1308,3 +1337,6 @@ source repair. Those remain with their actual owner tasks.
 
 [lock-api]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/Init/System/IO.lean#L798-L816
 [strace-follow]: https://github.com/strace/strace/blob/v6.8/doc/strace.1.in#L410-L432
+
+[lock-runtime]: https://github.com/leanprover/lean4/blob/97c12b4b3a30da846df0acb6ea9bedffa21428ea/src/runtime/io.cpp#L507-L543
+[linux-lock-waiters]: https://github.com/torvalds/linux/blob/v6.8/fs/locks.c#L2694-L2828
