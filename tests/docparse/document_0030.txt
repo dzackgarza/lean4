@@ -1,3 +1,0 @@
-Text $$`x + y
-
-After
