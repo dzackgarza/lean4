@@ -1,1 +1,0 @@
-../../compile/run_bench.sh

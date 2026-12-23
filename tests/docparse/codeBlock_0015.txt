@@ -1,5 +1,0 @@
-```
-  indented
-
-after blank
-```
